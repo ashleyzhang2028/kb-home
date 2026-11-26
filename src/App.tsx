@@ -291,7 +291,13 @@ export default function App() {
             </VStack>
           }
           content={
-            <LayoutContent role="main" padding={6} paddingInline={3} isScrollable={false}>
+            <LayoutContent
+              role="main"
+              padding={6}
+              isScrollable={false}
+              // LayoutContent has no paddingInline prop (it would leak to the
+              // DOM); the inline style keeps the 12px side padding token.
+              style={{paddingInline: 'var(--spacing-3)'}}>
               <Suspense fallback={null}>
                 {route.page === 'math' ? (
                   <MathHub />
