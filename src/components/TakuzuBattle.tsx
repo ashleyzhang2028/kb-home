@@ -343,7 +343,7 @@ export function TakuzuBattle() {
               />
               <Button
                 variant="primary"
-                label={t({zh: '提交检查', en: 'Submit'})}
+                label={t({zh: '提交', en: 'Submit'})}
                 onClick={submit}
               />
             </HStack>
