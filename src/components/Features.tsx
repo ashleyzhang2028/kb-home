@@ -1,5 +1,5 @@
 import type {ComponentType, SVGProps} from 'react';
-import {VStack} from '@astryxdesign/core/Layout';
+import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Text, Heading} from '@astryxdesign/core/Text';
 import {Card} from '@astryxdesign/core/Card';
@@ -76,8 +76,10 @@ function FeatureCard({
       style={reveal.style}
     >
       <VStack gap={2} align="start">
-        <Icon icon={feature.icon} size="lg" color={feature.hue} />
-        <Heading level={3}>{t(feature.title)}</Heading>
+        <HStack gap={2} vAlign="center">
+          <Icon icon={feature.icon} size="lg" color={feature.hue} />
+          <Heading level={3}>{t(feature.title)}</Heading>
+        </HStack>
         <Text type="body" color="secondary">
           {t(feature.desc)}
         </Text>
@@ -91,7 +93,7 @@ export function Features() {
   const {ref, shown} = useReveal<HTMLDivElement>();
 
   return (
-    <Section id="features" variant="transparent" padding={0} paddingInline={3}>
+    <Section id="features" variant="transparent" padding={0} paddingInline={6}>
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
           <Heading level={2} justify="center" textWrap="balance">

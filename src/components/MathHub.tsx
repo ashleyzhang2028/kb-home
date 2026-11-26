@@ -139,7 +139,7 @@ export function MathHub() {
   const {ref, shown} = useReveal<HTMLDivElement>();
 
   return (
-    <Section variant="transparent" padding={0} paddingInline={3}>
+    <Section variant="transparent" padding={0} paddingInline={6}>
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
           <HStack gap={2} vAlign="center" hAlign="center">

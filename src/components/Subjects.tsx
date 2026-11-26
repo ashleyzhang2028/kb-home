@@ -168,9 +168,6 @@ function SubjectCard({
         <Heading level={3}>{t(subject.name)}</Heading>
       </HStack>
       <Text type="body" color="secondary">
-        {t(subject.subtitle)}
-      </Text>
-      <Text type="body" color="secondary">
         {t(subject.desc)}
       </Text>
       <Badge variant={subject.badgeVariant} label={t(subject.badge)} />
@@ -207,7 +204,7 @@ export function Subjects() {
   const {ref, shown} = useReveal<HTMLDivElement>();
 
   return (
-    <Section id="subjects" variant="transparent" padding={0} paddingInline={3}>
+    <Section id="subjects" variant="transparent" padding={0} paddingInline={6}>
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
           <Heading level={2} justify="center" textWrap="balance">

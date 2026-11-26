@@ -240,3 +240,127 @@
     opacity: 1;
   }
 }
+
+/*
+ * Kuibu logo: the four steps grow from the baseline (staggered left to
+ * right), the baseline draws in, the star pops in and then twinkles
+ * gently; hovering the logo makes the steps do a quick wave and the star
+ * a happy lap. All transform/opacity.
+ */
+.kuibu-logo .kuibu-logo-step,
+.kuibu-logo .kuibu-logo-star,
+.kuibu-logo .kuibu-logo-sparkle,
+.kuibu-logo .kuibu-logo-base {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes kuibu-logo-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.kuibu-logo .kuibu-logo-step {
+  animation: kuibu-logo-grow 0.3s cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation-delay: calc(var(--step-i, 0) * 55ms);
+}
+
+.kuibu-logo .kuibu-logo-base {
+  transform-origin: center center;
+  animation: kuibu-logo-line 0.35s ease-out both;
+}
+
+@keyframes kuibu-logo-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.kuibu-logo .kuibu-logo-star {
+  transform-origin: center center;
+  animation:
+    kuibu-logo-pop 0.35s cubic-bezier(0.33, 1, 0.68, 1) 0.3s both,
+    kuibu-logo-twinkle 2.6s ease-in-out 1.4s infinite;
+}
+
+@keyframes kuibu-logo-pop {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes kuibu-logo-twinkle {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.82;
+  }
+}
+
+@keyframes kuibu-logo-shimmer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.kuibu-logo .kuibu-logo-sparkle {
+  animation: kuibu-logo-shimmer 2.6s ease-in-out 1.6s infinite;
+}
+
+/* Hover: the steps wave and the star takes a happy lap. */
+.kuibu-logo:hover .kuibu-logo-step {
+  animation: kuibu-logo-wave 0.35s ease-in-out both;
+  animation-delay: calc(var(--step-i, 0) * 45ms);
+}
+
+@keyframes kuibu-logo-wave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-5px);
+  }
+}
+
+.kuibu-logo:hover .kuibu-logo-star {
+  animation: kuibu-logo-spin 0.45s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+@keyframes kuibu-logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kuibu-logo .kuibu-logo-step,
+  .kuibu-logo .kuibu-logo-base,
+  .kuibu-logo .kuibu-logo-star,
+  .kuibu-logo .kuibu-logo-sparkle,
+  .kuibu-logo:hover .kuibu-logo-step,
+  .kuibu-logo:hover .kuibu-logo-star {
+    animation: none;
+  }
+}

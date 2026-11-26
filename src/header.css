@@ -32,6 +32,23 @@
   .kuibu-nav-mobile {
     display: flex;
   }
+  /* The logo tagline overflows the 390px header row (logo + 4 header
+     buttons do not fit); hide it so everything shares one line. */
+  .kuibu-logo-tagline {
+    display: none;
+  }
+
+  /* Halve the side margins on mobile: the content padding AND Astryx's
+     edge-compensation variables must move together, or sections over-bleed
+     and cards end up flush with the screen edge. */
+  .astryx-layout-content {
+    padding-inline: var(--spacing-3) !important;
+    --container-padding-inline-start: var(--spacing-3);
+    --container-padding-inline-end: var(--spacing-3);
+  }
+  .astryx-section {
+    padding-inline: var(--spacing-3) !important;
+  }
 }
 
 /*
