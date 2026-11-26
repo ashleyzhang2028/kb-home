@@ -37,30 +37,30 @@ type Route = {
 };
 
 /**
- * Hash routing, deliberately tiny:
- * - '#/math' → math playground hub; '#/math/dash' → the mental-math game
- * - '#/chinese', '#/coding' → subject pages; '#/coding/<group>' → one
- *   Scratch group's project list
- * - '#subjects', '#features' → in-page anchors on the home page
- * - '#/' or empty → home
+ * Path routing (migrated from hash routes so every page can be indexed and
+ * prerendered):
+ * - '/math' → math playground hub; '/math/dash' → the mental-math game
+ * - '/chinese', '/coding' → subject pages; '/coding/<group>' → one Scratch
+ *   group's project list
+ * - '/' → home; '#subjects' / '#features' remain in-page anchors on home
+ * - trailing slashes are normalized ('/math/' → '/math')
  */
-function parseHash(): Route {
+function parsePath(): Route {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
   const hash = window.location.hash;
-  if (hash.startsWith('#/math/dash')) return {page: 'math-dash', anchor: null, group: null};
-  if (hash.startsWith('#/math/takuzu')) return {page: 'math-takuzu', anchor: null, group: null};
-  if (hash.startsWith('#/math')) return {page: 'math', anchor: null, group: null};
-  if (hash.startsWith('#/chinese')) return {page: 'chinese', anchor: null, group: null};
-  if (hash.startsWith('#/coding/')) {
-    const group = hash.slice('#/coding/'.length);
+  const anchor = path === '/' && hash.length > 1 ? hash.slice(1) : null;
+  if (path === '/math/dash') return {page: 'math-dash', anchor: null, group: null};
+  if (path === '/math/takuzu') return {page: 'math-takuzu', anchor: null, group: null};
+  if (path === '/math') return {page: 'math', anchor: null, group: null};
+  if (path === '/chinese') return {page: 'chinese', anchor: null, group: null};
+  if (path.startsWith('/coding/')) {
+    const group = path.slice('/coding/'.length);
     if (['a33', 'b31', 'book'].includes(group)) {
       return {page: 'coding-group', anchor: null, group};
     }
   }
-  if (hash.startsWith('#/coding')) return {page: 'coding', anchor: null, group: null};
-  if (hash.length > 1 && !hash.startsWith('#/')) {
-    return {page: 'home', anchor: hash.slice(1), group: null};
-  }
-  return {page: 'home', anchor: null, group: null};
+  if (path === '/coding') return {page: 'coding', anchor: null, group: null};
+  return {page: 'home', anchor, group: null};
 }
 
 /**
@@ -136,7 +136,7 @@ export default function App() {
     const saved = readStore(MODE_KEY);
     return saved === 'light' || saved === 'dark' ? saved : 'system';
   });
-  const [route, setRoute] = useState<Route>(parseHash);
+  const [route, setRoute] = useState<Route>(parsePath);
 
   // Effective color scheme: the user's explicit choice wins; 'system'
   // follows the OS preference (live).
@@ -162,10 +162,50 @@ export default function App() {
     withViewTransition(() => setMode(next));
   }
 
+  // History-API routing: back/forward buttons, plus a global click
+  // interceptor so plain <a href="/math"> links pushState instead of
+  // reloading the whole app. Same-page anchors scroll natively; anchors
+  // clicked from another page navigate home first.
   useEffect(() => {
-    const onHashChange = () => setRoute(parseHash());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    const onPop = () => setRoute(parsePath());
+    const onClick = (e: MouseEvent) => {
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+      const link = (e.target as Element | null)?.closest?.(
+        'a[href]',
+      ) as HTMLAnchorElement | null;
+      if (!link || link.target || link.hasAttribute('download')) return;
+      const href = link.getAttribute('href') ?? '';
+      if (href.startsWith('#') && !href.startsWith('#/')) {
+        // '#subjects' on home: the browser scrolls by itself. Elsewhere:
+        // go home and scroll to the anchor.
+        if (window.location.pathname !== '/') {
+          e.preventDefault();
+          history.pushState({}, '', `/#${href.slice(1)}`);
+          setRoute(parsePath());
+        }
+        return;
+      }
+      if (!href.startsWith('/')) return; // external, mailto, editor links…
+      e.preventDefault();
+      history.pushState({}, '', href);
+      setRoute(parsePath());
+      window.scrollTo({top: 0, behavior: 'auto'});
+    };
+    window.addEventListener('popstate', onPop);
+    document.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      document.removeEventListener('click', onClick);
+    };
   }, []);
 
   // Scroll to in-page anchors after the target section has mounted

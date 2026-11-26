@@ -21,9 +21,9 @@ import type {ThemeMode} from '../App';
 function useNavItems() {
   const {t} = useI18n();
   return [
-    {href: '#/chinese', label: {zh: '语文', en: 'Chinese'}},
-    {href: '#/math', label: {zh: '数学', en: 'Math'}},
-    {href: '#/coding', label: {zh: '编程', en: 'Coding'}},
+    {href: '/chinese', label: {zh: '语文', en: 'Chinese'}},
+    {href: '/math', label: {zh: '数学', en: 'Math'}},
+    {href: '/coding', label: {zh: '编程', en: 'Coding'}},
     {href: '#features', label: {zh: '关于', en: 'Why Kuibu'}},
   ];
 }

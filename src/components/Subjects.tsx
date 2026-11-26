@@ -69,7 +69,7 @@ const SUBJECTS: Subject[] = [
     },
     badge: {zh: '进入', en: 'Open'},
     badgeVariant: 'success',
-    href: '#/chinese',
+    href: '/chinese',
   },
   {
     icon: CalculatorIcon,
@@ -83,7 +83,7 @@ const SUBJECTS: Subject[] = [
     },
     badge: {zh: '进入', en: 'Open'},
     badgeVariant: 'success',
-    href: '#/math',
+    href: '/math',
   },
   {
     icon: LanguageIcon,
@@ -136,7 +136,7 @@ const SUBJECTS: Subject[] = [
     },
     badge: {zh: '进入', en: 'Open'},
     badgeVariant: 'success',
-    href: '#/coding',
+    href: '/coding',
   },
   {
     icon: SparklesIcon,

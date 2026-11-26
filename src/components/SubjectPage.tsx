@@ -213,7 +213,7 @@ export function SubjectPage({slug}: {slug: SubjectSlug}) {  const {t} = useI18n(
         hue: meta.hue,
         label: group.label,
         desc: meta.desc,
-        href: `#/coding/${group.key}`,
+        href: `/coding/${group.key}`,
         count: count as number | null,
       };
     }),

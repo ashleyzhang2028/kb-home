@@ -41,7 +41,7 @@ const GAMES: GameCardDef[] = [
     },
     badge: {zh: '进入', en: 'Open'},
     badgeVariant: 'success',
-    href: '#/math/dash',
+    href: '/math/dash',
   },
   {
     icon: XCircleIcon,
@@ -54,7 +54,7 @@ const GAMES: GameCardDef[] = [
     },
     badge: {zh: '进入', en: 'Open'},
     badgeVariant: 'success',
-    href: '#/math/takuzu',
+    href: '/math/takuzu',
   },
   {
     icon: CubeIcon,

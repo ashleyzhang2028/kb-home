@@ -93,7 +93,7 @@ export function Hero({scheme}: {scheme: 'light' | 'dark'}) {
             <Button
               label={t({zh: '⭕️❌大战', en: 'Circle & Cross Battle'})}
               variant="secondary"
-              href="#/math/takuzu"
+              href="/math/takuzu"
             />
           </HStack>
         </VStack>
