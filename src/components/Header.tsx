@@ -14,7 +14,7 @@ import {
 import {isSoundOn, setSoundOn} from '../audio';
 import {withViewTransition} from '../viewTransition';
 import {KuibuLogo} from './Logo';
-import {useI18n, LANGUAGES} from '../i18n';
+import {useI18n, LANGUAGES, localizedPath} from '../i18n';
 import type {ThemeMode} from '../App';
 
 /** Shared nav destinations: inline on desktop, dropdown on mobile. */
@@ -35,7 +35,7 @@ export function Header({
   mode: ThemeMode;
   onModeChange: (mode: ThemeMode) => void;
 }) {
-  const {lang, setLang, t} = useI18n();
+  const {lang, t} = useI18n();
   const isDark = mode === 'dark';
   const navItems = useNavItems();
   // The toggle shows the language you would switch TO, with its flag.
@@ -97,7 +97,18 @@ export function Header({
                 ? {zh: '切换到英文', en: 'Switch to English'}
                 : {zh: '切换到中文', en: 'Switch to Chinese'},
             )} ${nextLang.label}`}
-            onClick={() => withViewTransition(() => setLang(nextLang.id))}
+            onClick={() =>
+              withViewTransition(() => {
+                // Language switch = navigation to the same page's URL in the
+                // other language (SEO: each language owns its own URLs).
+                history.pushState(
+                  {},
+                  '',
+                  localizedPath(window.location.pathname, nextLang.id),
+                );
+                window.dispatchEvent(new PopStateEvent('popstate'));
+              })
+            }
           >
             <HStack gap={1} vAlign="center" as="span">
               <span>{nextLang.label}</span>

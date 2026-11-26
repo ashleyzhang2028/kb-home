@@ -2,7 +2,7 @@ import {lazy, Suspense, useEffect, useState, type CSSProperties} from 'react';
 import {Theme} from '@astryxdesign/core/theme';
 import {Layout, LayoutContent, VStack} from '@astryxdesign/core/Layout';
 import {themes, defaultThemeSlug} from '../astryx-themes';
-import {I18nProvider, useI18n, type Bi} from './i18n';
+import {I18nProvider, useI18n, langFromPath, localizedPath, LANG_PREFIXES, type Bi, type Lang} from './i18n';
 import {readStore, writeStore} from './storage';
 import {withViewTransition} from './viewTransition';
 import {Header} from './components/Header';
@@ -34,6 +34,7 @@ type Route = {
     | 'coding-group';
   anchor: string | null;
   group: string | null;
+  lang: Lang;
 };
 
 /**
@@ -46,21 +47,63 @@ type Route = {
  * - trailing slashes are normalized ('/math/' → '/math')
  */
 function parsePath(): Route {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  // Legacy '#/...' hash links from the pre-migration site: rewrite them to
+  // their path equivalent (replaceState keeps back/forward clean) and follow
+  // the path route instead of landing on home.
+  const legacy = window.location.hash;
+  if (legacy.startsWith('#/')) {
+    const mapped = legacy.slice(1);
+    history.replaceState({}, '', mapped);
+    window.location.hash = '';
+  }
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const lang = langFromPath(pathname);
+  // Strip the language prefix ('/en') for route matching.
+  let path = pathname;
+  for (const p of LANG_PREFIXES) {
+    if (path === p || path.startsWith(p + '/')) {
+      path = path.slice(p.length) || '/';
+      break;
+    }
+  }
   const hash = window.location.hash;
   const anchor = path === '/' && hash.length > 1 ? hash.slice(1) : null;
-  if (path === '/math/dash') return {page: 'math-dash', anchor: null, group: null};
-  if (path === '/math/takuzu') return {page: 'math-takuzu', anchor: null, group: null};
-  if (path === '/math') return {page: 'math', anchor: null, group: null};
-  if (path === '/chinese') return {page: 'chinese', anchor: null, group: null};
+  if (path === '/math/dash') return {page: 'math-dash', anchor: null, group: null, lang};
+  if (path === '/math/takuzu') return {page: 'math-takuzu', anchor: null, group: null, lang};
+  if (path === '/math') return {page: 'math', anchor: null, group: null, lang};
+  if (path === '/chinese') return {page: 'chinese', anchor: null, group: null, lang};
   if (path.startsWith('/coding/')) {
     const group = path.slice('/coding/'.length);
     if (['a33', 'b31', 'book'].includes(group)) {
-      return {page: 'coding-group', anchor: null, group};
+      return {page: 'coding-group', anchor: null, group, lang};
     }
   }
-  if (path === '/coding') return {page: 'coding', anchor: null, group: null};
-  return {page: 'home', anchor, group: null};
+  if (path === '/coding') return {page: 'coding', anchor: null, group: null, lang};
+  return {page: 'home', anchor, group: null, lang};
+}
+
+/**
+ * True when a path (or bare href) is one of the app's routes — used to keep
+ * the language prefix on internal navigation while leaving asset URLs
+ * (/img, /mp3, favicon…) untouched.
+ */
+function isKnownPath(path: string): boolean {
+  let p = path.replace(/\/+$/, '') || '/';
+  for (const prefix of LANG_PREFIXES) {
+    if (p === prefix || p.startsWith(prefix + '/')) {
+      p = p.slice(prefix.length) || '/';
+      break;
+    }
+  }
+  return (
+    p === '/' ||
+    p === '/math' ||
+    p === '/math/dash' ||
+    p === '/math/takuzu' ||
+    p === '/chinese' ||
+    p === '/coding' ||
+    /^\/coding\/(a33|b31|book)$/.test(p)
+  );
 }
 
 /**
@@ -96,8 +139,8 @@ function SeoSync({route}: {route: Route}) {
       chinese: {
         title: {zh: '语文', en: 'Chinese'},
         description: {
-          zh: '跬步诗词与拼音识字、阅读理解，每天进步一点点。',
-          en: 'Kuibu poetry, pinyin literacy and reading comprehension — a little progress every day.',
+          zh: '跬步语文学习页：古诗词朗读、拼音识字与阅读理解练习，为小学生设计。',
+          en: 'Kuibu Chinese-language page: poem read-alouds, pinyin literacy and reading practice for primary school kids.',
         },
       },
       coding: {
@@ -126,6 +169,7 @@ function SeoSync({route}: {route: Route}) {
               en: 'A playful learning home for primary-school kids: math sprints, Takuzu puzzles and more. Bilingual, no sign-up.',
             }),
           },
+      lang,
     );
   }, [route, lang, t]);
   return null;
@@ -184,19 +228,29 @@ export default function App() {
       ) as HTMLAnchorElement | null;
       if (!link || link.target || link.hasAttribute('download')) return;
       const href = link.getAttribute('href') ?? '';
+      // Preserve the current language prefix on internal navigation (links
+      // in the markup are written for the default language).
+      const currentLang = langFromPath(window.location.pathname);
       if (href.startsWith('#') && !href.startsWith('#/')) {
         // '#subjects' on home: the browser scrolls by itself. Elsewhere:
-        // go home and scroll to the anchor.
-        if (window.location.pathname !== '/') {
+        // go home (in the current language) and scroll to the anchor.
+        if (window.location.pathname !== '/' && window.location.pathname !== '/en') {
           e.preventDefault();
-          history.pushState({}, '', `/#${href.slice(1)}`);
+          history.pushState(
+            {},
+            '',
+            `${localizedPath('/', currentLang)}#${href.slice(1)}`,
+          );
           setRoute(parsePath());
         }
         return;
       }
       if (!href.startsWith('/')) return; // external, mailto, editor links…
+      const target = isKnownPath(href)
+        ? localizedPath(href, currentLang)
+        : href;
       e.preventDefault();
-      history.pushState({}, '', href);
+      history.pushState({}, '', target);
       setRoute(parsePath());
       window.scrollTo({top: 0, behavior: 'auto'});
     };
@@ -225,7 +279,7 @@ export default function App() {
   // meta text also follows the UI language.
 
   return (
-    <I18nProvider>
+    <I18nProvider lang={route.lang}>
       <SeoSync route={route} />
       <Theme theme={themes[defaultThemeSlug]} mode={mode}>
         <Layout
