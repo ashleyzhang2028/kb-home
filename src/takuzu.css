@@ -1,7 +1,12 @@
 /*
- * ⭕️❌大战 board: Excel-like labeled grid, responsive cell sizing,
+ * Takuzu (Binary / Binairo) board: Excel-like labeled grid, responsive cell sizing,
  * row shine and confetti for the win celebration.
  */
+/* Page title: display-2 stepped down two sizes on the type scale (4xl → 2xl). */
+.kuibu-tk-title {
+  font-size: var(--font-size-2xl);
+}
+
 .kuibu-tk-board {
   --tk-label-w: 22px;
   --tk-shift: -11px;
@@ -31,6 +36,20 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--color-text-secondary);
+}
+
+/* Scheme-aware check colors (set once on the board, read by keyframes):
+   win = bright green (light) / pale gold (dark); fail = bright magenta. */
+.kuibu-tk-board {
+  --tk-shine-bg: var(--color-data-teal-2);
+  --tk-shine-ring: var(--color-border-green);
+  --tk-fail-bg: var(--color-data-pink-2);
+  --tk-fail-ring: var(--color-border-pink);
+}
+
+[data-theme='dark'] .kuibu-tk-board {
+  --tk-shine-bg: var(--color-data-orange-1);
+  --tk-shine-ring: var(--color-icon-yellow);
 }
 
 .kuibu-tk-cell {
@@ -73,28 +92,40 @@ button.kuibu-tk-cell:hover {
   font-weight: 700;
 }
 
-/* Failed submit: red ring around offending rows, red border on columns. */
+/* Failed submit: magenta wash on offending cells, magenta ring around the
+   offending rows and magenta borders on the offending columns. Solid fills
+   — given cells included — so nothing mixes into muddy colors. */
 .kuibu-tk-badrow {
-  box-shadow: inset 0 0 0 2px var(--color-error);
+  box-shadow: inset 0 0 0 2px var(--tk-fail-ring);
+}
+
+.kuibu-tk-badrow .kuibu-tk-cell,
+.kuibu-tk-badcol {
+  background-color: var(--tk-fail-bg);
 }
 
 .kuibu-tk-badcol {
-  border-color: var(--color-error);
+  border-color: var(--tk-fail-ring);
 }
 
-/* Win: every row shines once, staggered left to right. */
-.kuibu-tk-shine {
+/* Win: every cell in the row shines once, staggered left to right.
+   The animation runs on the CELLS (solid pale-gold fill + gold ring —
+   nothing translucent, so given cells never turn muddy); the row only
+   carries the stagger delay. */
+.kuibu-tk-shine .kuibu-tk-cell,
+.kuibu-tk-shine .kuibu-tk-label {
   animation: kuibu-shine 0.5s ease-out both;
+  animation-delay: inherit;
 }
 
 @keyframes kuibu-shine {
   0% {
-    background-color: var(--color-success-muted);
-    box-shadow: inset 0 0 0 2px var(--color-success);
+    background-color: var(--tk-shine-bg);
+    box-shadow: inset 0 0 0 2px var(--tk-shine-ring);
   }
   70% {
-    background-color: var(--color-success-muted);
-    box-shadow: inset 0 0 0 2px var(--color-success);
+    background-color: var(--tk-shine-bg);
+    box-shadow: inset 0 0 0 2px var(--tk-shine-ring);
   }
   100% {
     background-color: transparent;
@@ -134,7 +165,8 @@ button.kuibu-tk-cell:hover {
 /* Respect the OS "reduce motion" setting: win shine and confetti are
    decorative — drop them entirely instead of playing a static frame. */
 @media (prefers-reduced-motion: reduce) {
-  .kuibu-tk-shine {
+  .kuibu-tk-shine .kuibu-tk-cell,
+  .kuibu-tk-shine .kuibu-tk-label {
     animation: none;
   }
   .kuibu-confetti-piece {

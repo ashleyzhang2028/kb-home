@@ -91,7 +91,7 @@ export function Features() {
   const {ref, shown} = useReveal<HTMLDivElement>();
 
   return (
-    <Section id="features" variant="transparent" padding={0} paddingInline={6}>
+    <Section id="features" variant="transparent" padding={0} paddingInline={3}>
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
           <Heading level={2} justify="center" textWrap="balance">

@@ -118,7 +118,7 @@ function SeoSync({route}: {route: Route}) {
       math: {
         title: {zh: '数学乐园', en: 'Math Playground'},
         description: {
-          zh: '口算冲关、⭕️❌大战等数学小游戏，按难度递进，适合小学生。',
+          zh: '口算冲关、Takuzu (Binary / Binairo) 等数学小游戏，按难度递进，适合小学生。',
           en: 'Mental-math sprints and Takuzu logic puzzles that level up with your kid.',
         },
       },
@@ -165,7 +165,7 @@ function SeoSync({route}: {route: Route}) {
         : {
             title: t({zh: '每天进步一点点', en: 'Little steps, big journeys'}),
             description: t({
-              zh: '专为小学生打造的语文、数学、英语、科学和 AI 学习乐园：口算冲关、⭕️❌大战等趣味小游戏，中英双语，无需登录。',
+              zh: '专为小学生打造的语文、数学、英语、科学和 AI 学习乐园：口算冲关、Takuzu (Binary / Binairo) 等趣味小游戏，中英双语，无需登录。',
               en: 'A playful learning home for primary-school kids: math sprints, Takuzu puzzles and more. Bilingual, no sign-up.',
             }),
           },
@@ -286,12 +286,12 @@ export default function App() {
           height="auto"
           contentWidth={1120}
           header={
-            <VStack paddingBlockStart={4} paddingBlockEnd={6} paddingInline={4}>
+            <VStack paddingBlockStart={4} paddingBlockEnd={6} paddingInline={2}>
               <Header mode={mode} onModeChange={changeMode} />
             </VStack>
           }
           content={
-            <LayoutContent role="main" padding={6} isScrollable={false}>
+            <LayoutContent role="main" padding={6} paddingInline={3} isScrollable={false}>
               <Suspense fallback={null}>
                 {route.page === 'math' ? (
                   <MathHub />

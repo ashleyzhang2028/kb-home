@@ -13,7 +13,7 @@ let bgmTimer: number | null = null;
 let bgmBeat = 0;
 let enabled = readStore(SOUND_KEY) !== 'off';
 
-/* --- Ambient mp3 track BGM (used by the ⭕️❌大战 page) --- */
+/* --- Ambient mp3 track BGM (used by the Takuzu page) --- */
 
 let bgmAudio: HTMLAudioElement | null = null;
 let bgmWanted = false;

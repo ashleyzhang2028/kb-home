@@ -91,7 +91,7 @@ export function Hero({scheme}: {scheme: 'light' | 'dark'}) {
               }
             />
             <Button
-              label={t({zh: '⭕️❌大战', en: 'Circle & Cross Battle'})}
+              label={t({zh: 'Takuzu (Binary / Binairo)', en: 'Takuzu (Binary / Binairo)'})}
               variant="secondary"
               href="/math/takuzu"
             />

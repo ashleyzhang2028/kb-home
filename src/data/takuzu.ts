@@ -1,5 +1,5 @@
 /**
- * ⭕️❌大战 (Takuzu / Binairo) puzzle engine:
+ * Takuzu (Binary / Binairo) puzzle engine:
  * random solution generation, unique-solution puzzle carving, and rule checks.
  *
  * Rules:

@@ -47,7 +47,7 @@ const GAMES: GameCardDef[] = [
     icon: XCircleIcon,
     variant: 'cyan',
     hue: 'cyan',
-    name: {zh: '⭕️❌大战', en: 'Circle & Cross Battle'},
+    name: {zh: 'Takuzu (Binary / Binairo)', en: 'Takuzu (Binary / Binairo)'},
     desc: {
       zh: '经典 Takuzu / Binary 谜题：行列成对、不许三连。',
       en: 'Classic Takuzu / Binary puzzle: balanced rows and columns.',
@@ -139,7 +139,7 @@ export function MathHub() {
   const {ref, shown} = useReveal<HTMLDivElement>();
 
   return (
-    <Section variant="transparent" padding={0} paddingInline={6}>
+    <Section variant="transparent" padding={0} paddingInline={3}>
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
           <HStack gap={2} vAlign="center" hAlign="center">

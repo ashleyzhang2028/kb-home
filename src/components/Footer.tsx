@@ -7,7 +7,7 @@ export function Footer() {
   const {t} = useI18n();
 
   return (
-    <VStack gap={4} padding={6} width="100%">
+    <VStack gap={4} paddingBlock={6} paddingInline={3} width="100%">
       {/* Brand block: motto on the left, QR on the right (stacks on phones) */}
       <HStack gap={6} wrap="wrap" vAlign="center" hAlign="center" justify="center" width="100%">
         <VStack gap={2} hAlign="center" vAlign="end">

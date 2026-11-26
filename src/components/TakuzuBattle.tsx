@@ -183,12 +183,12 @@ export function TakuzuBattle() {
   ];
 
   return (
-    <Section variant="transparent" padding={0} paddingInline={6}>
+    <Section variant="transparent" padding={0} paddingInline={3}>
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
           <HStack gap={2} vAlign="center" hAlign="center">
-            <Heading level={1} type="display-2" justify="center">
-              {t({zh: '⭕️❌大战', en: 'Circle & Cross Battle'})}
+            <Heading level={1} type="display-3" justify="center" className="kuibu-tk-title">
+              {t({zh: 'Takuzu (Binary / Binairo)', en: 'Takuzu (Binary / Binairo)'})}
             </Heading>
           </HStack>
         </VStack>

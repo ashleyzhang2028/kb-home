@@ -8,7 +8,7 @@ type SeoInfo = {title: string; description: string};
 
 const DEFAULT_TITLE = '跬步 Kuibu · 每天进步一点点';
 const DEFAULT_DESCRIPTION =
-  '专为小学生打造的语文、数学、英语、科学和 AI 学习乐园：口算冲关、⭕️❌大战等趣味小游戏，中英双语，无需登录。';
+  '专为小学生打造的语文、数学、英语、科学和 AI 学习乐园：口算冲关、Takuzu (Binary / Binairo) 等趣味小游戏，中英双语，无需登录。';
 
 export function setPageMeta(
   info: SeoInfo | null,

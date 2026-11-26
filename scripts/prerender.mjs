@@ -33,7 +33,7 @@ const ROUTES = [
       title: '数学乐园',
       description: '口算冲关、⭕️❌大战（Takuzu / Binary 逻辑谜题）等数学小游戏，按难度递进，适合小学生，免费在线玩。',
       h1: '数学乐园',
-      body: '第一个游戏已经开门：口算冲关（60 秒冲刺）与 ⭕️❌大战（经典 Takuzu / Binary 逻辑谜题），按难度递进。',
+      body: '第一个游戏已经开门：口算冲关（60 秒冲刺）与 Takuzu (Binary / Binairo) 逻辑谜题，按难度递进。',
       other: 'The math playground opens with a 60-second mental-math sprint and Circle & Cross Battle — the classic Takuzu / Binary logic puzzle.',
     },
     en: {
@@ -41,7 +41,7 @@ const ROUTES = [
       description: 'Mental-math sprints and the classic Takuzu / Binary logic puzzle (Circle & Cross Battle) that level up with your kid — free to play.',
       h1: 'Math Playground',
       body: 'The math playground opens with a 60-second mental-math sprint and Circle & Cross Battle — the classic Takuzu / Binary logic puzzle.',
-      other: '第一个游戏已经开门：口算冲关（60 秒冲刺）与 ⭕️❌大战（经典 Takuzu / Binary 逻辑谜题），按难度递进。',
+      other: '第一个游戏已经开门：口算冲关（60 秒冲刺）与 Takuzu (Binary / Binairo) 逻辑谜题，按难度递进。',
     },
     links: [
       {href: '/math/dash', zh: '口算冲关', en: 'Math Sprint'},

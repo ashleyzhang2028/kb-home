@@ -126,7 +126,7 @@ export function ScratchGroupPage({groupKey}: {groupKey: string}) {
   const count = group.subgroups.reduce((s, g) => s + g.items.length, 0);
 
   return (
-    <Section variant="transparent" padding={0} paddingInline={6}>
+    <Section variant="transparent" padding={0} paddingInline={3}>
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
           <HStack gap={2} vAlign="center" hAlign="center">
