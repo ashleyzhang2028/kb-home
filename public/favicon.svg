@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -100 367 332">
+  <!-- 跬步 Kuibu mark: four ascending steps, coral star, sparkles -->
+  <path d="M32 214 V158 Q32 140 50 140 H80 Q98 140 98 158 V214 Z" fill="#3978F6"/>
+  <path d="M101 214 V123 Q101 105 119 105 H149 Q167 105 167 123 V214 Z" fill="#20B98A"/>
+  <path d="M170 214 V88 Q170 70 188 70 H218 Q236 70 236 88 V214 Z" fill="#8CE2CF"/>
+  <path d="M239 214 V53 Q239 35 257 35 H287 Q305 35 305 53 V214 Z" fill="#FFB83F"/>
+  <rect x="18" y="214" width="301" height="15" rx="7.5" fill="#183653"/>
+  <g transform="translate(0, -30)">
+    <g transform="translate(272, 2) scale(2) translate(-272, -27.5)">
+      <path d="M272 2 L280 19 L299 21 L285 34 L289 53 L272 43 L255 53 L259 34 L245 21 L264 19 Z" fill="#FF805E"/>
+    </g>
+    <path d="M352 -62 L343 -70 M348 -30 L362 -34 M341 -8 L352 -1" fill="none" stroke="#FFB83F" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>

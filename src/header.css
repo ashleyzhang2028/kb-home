@@ -1,0 +1,52 @@
+/*
+ * Header responsive rules: inline nav links on wide screens, a hamburger
+ * dropdown below 768px. Unlayered rules win over Astryx's @layer styles.
+ *
+ * Minimal flag styles replacing the flag-icons package: only the two
+ * language-toggle flags (中/EN) exist, served from public/img.
+ */
+.fi {
+  display: inline-block;
+  background-size: contain;
+  background-position: 50%;
+  background-repeat: no-repeat;
+  border-radius: 2px;
+}
+
+.fi-cn {
+  background-image: url('/img/flag-cn.svg');
+}
+
+.fi-us {
+  background-image: url('/img/flag-us.svg');
+}
+
+.kuibu-nav-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .kuibu-nav-desktop {
+    display: none;
+  }
+  .kuibu-nav-mobile {
+    display: flex;
+  }
+}
+
+/*
+ * Math difficulty picker: the segmented ladder on wide screens, a compact
+ * dropdown on phones (seven long labels do not fit one row at 375px).
+ */
+.kuibu-levels-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .kuibu-levels-desktop {
+    display: none;
+  }
+  .kuibu-levels-mobile {
+    display: flex;
+  }
+}

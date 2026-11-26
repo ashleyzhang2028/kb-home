@@ -1,0 +1,41 @@
+{
+  "name": "kuibu",
+  "version": "0.1.0",
+  "private": true,
+  "description": "跬步 Kuibu — a bilingual learning site for primary school kids (Chinese, Math, English, Science, AI).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ashleyzhang2028/kb-home.git"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.17",
+    "@astryxdesign/theme-butter": "^0.7.17",
+    "@heroicons/react": "^2.2.0",
+    "@stylexjs/stylex": "^0.19.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shaders": "^4.0.7"
+  },
+  "allowScripts": {
+    "@astryxdesign/core@0.7.17": true,
+    "esbuild@0.28.2": true,
+    "@astryxdesign/cli@0.7.17": true
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.17",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

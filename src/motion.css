@@ -1,0 +1,242 @@
+/*
+ * Motion effects ported from Motion Prompt (https://showheyohtaki.github.io/motion-prompt/)
+ * MIT License (c) 2026 Shohei Ohtaki. Spec numbers kept as designed:
+ * durations, distances, easing and shadow values come from the elements' specs.
+ */
+
+/*
+ * Motion Prompt #074 "Fade-in on scroll" — after firing (element top passes
+ * the 85% viewport line), rise 28 px and fade in over 0.7 s, cubic ease-out.
+ * Elements reset when they leave the view and replay on re-entry.
+ */
+@keyframes kuibu-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kuibu-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.kuibu-reveal.is-shown {
+  opacity: 1;
+  transform: none;
+  /* fill: backwards keeps the hidden state during the stagger delay, and
+     releases the transform afterwards so :hover transitions can take over. */
+  animation: kuibu-rise-in 0.7s cubic-bezier(0.33, 1, 0.68, 1) backwards;
+}
+
+/*
+ * Motion Prompt #005 "Mask reveal" — the headline rises 120 px into place
+ * from below an invisible clip edge, 0.35 s → 1.0 s (0.65 s duration),
+ * quintic ease-out. Opacity never changes; the clip edge hides it.
+ */
+.kuibu-mask {
+  overflow: hidden;
+  width: 100%;
+}
+
+@keyframes kuibu-mask-rise {
+  from {
+    transform: translateY(120px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.kuibu-mask > * {
+  animation: kuibu-mask-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/*
+ * Motion Prompt #081 "Hover lift" — the card rises 10 px over 0.3 s
+ * (cubic ease-out) and its shadow spreads: blur 6 → 22 px, y offset
+ * 2 → 12 px, opacity 0.08 → 0.22. Settles back on leave.
+ */
+.kuibu-lift {
+  transition:
+    transform 0.3s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 0.3s cubic-bezier(0.33, 1, 0.68, 1);
+  box-shadow: 0 2px 6px rgba(28, 35, 51, 0.08);
+}
+
+.kuibu-lift:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 12px 22px rgba(28, 35, 51, 0.22);
+}
+
+/*
+ * State feedback: verdict badges, counters and placed symbols arrive with a
+ * small pop (scale 0.6 → 1.06 → 1 over 0.3 s) so each new state reads as a
+ * fresh event rather than a text swap. Site-specific pattern.
+ */
+@keyframes kuibu-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.kuibu-pop {
+  animation: kuibu-pop-in 0.3s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+/*
+ * A swapped-in block (the next question, the sprint summary) settles into
+ * the space the previous one left: rise 10 px and fade over 0.3 s, so the
+ * change of state reads as continuity, not a hard cut.
+ */
+@keyframes kuibu-settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.kuibu-settle {
+  animation: kuibu-settle-in 0.3s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+/*
+ * Wrong answer: the tapped option shakes horizontally (±5 px over 0.35 s),
+ * pairing with the error sound so the miss is acknowledged in both channels.
+ */
+@keyframes kuibu-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.kuibu-shake {
+  animation: kuibu-shake 0.35s ease-in-out both;
+}
+
+/*
+ * Sprint clock urgency: in the last five seconds the timer badge pulses
+ * once per second while the sprint runs (unmounts with the badge).
+ */
+@keyframes kuibu-urgent {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.kuibu-urgent {
+  animation: kuibu-urgent 1s ease-in-out infinite;
+}
+
+/*
+ * Takuzu: a placed symbol pops as it lands (scale 0.4 → 1.15 → 1 over
+ * 0.22 s), making each placement feel deliberate. The keyframed span is
+ * keyed by value, so cycling ⭕ → ❌ replays the pop.
+ */
+@keyframes kuibu-place {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.kuibu-tk-sym {
+  display: inline-block;
+  animation: kuibu-place 0.22s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+/*
+ * Theme and language switches crossfade through the View Transitions API
+ * (triggered in App / Header when supported): the whole page swaps with a
+ * gentle 0.3 s dissolve instead of an instant repaint.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .kuibu-reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .kuibu-reveal.is-shown,
+  .kuibu-mask > * {
+    animation: none;
+  }
+  .kuibu-lift,
+  .kuibu-lift:hover {
+    transform: none;
+    transition: none;
+  }
+  /* Entrances reduce to a gentle opacity fade so feedback stays legible;
+     shakes and pulses lose their movement entirely. */
+  .kuibu-pop,
+  .kuibu-settle,
+  .kuibu-tk-sym {
+    animation: kuibu-fade-in 0.2s ease-out both;
+  }
+  .kuibu-shake,
+  .kuibu-urgent {
+    animation: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+@keyframes kuibu-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

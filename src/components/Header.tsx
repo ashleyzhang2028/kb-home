@@ -1,0 +1,154 @@
+import {useState} from 'react';
+import {TopNav, TopNavItem} from '@astryxdesign/core/TopNav';
+import {DropdownMenu} from '@astryxdesign/core/DropdownMenu';
+import {Button} from '@astryxdesign/core/Button';
+import {Icon} from '@astryxdesign/core/Icon';
+import {HStack} from '@astryxdesign/core/Layout';
+import {
+  Bars3Icon,
+  MoonIcon,
+  SpeakerWaveIcon,
+  SpeakerXMarkIcon,
+  SunIcon,
+} from '@heroicons/react/24/outline';
+import {isSoundOn, setSoundOn} from '../audio';
+import {withViewTransition} from '../viewTransition';
+import {KuibuLogo} from './Logo';
+import {useI18n, LANGUAGES} from '../i18n';
+import type {ThemeMode} from '../App';
+
+/** Shared nav destinations: inline on desktop, dropdown on mobile. */
+function useNavItems() {
+  const {t} = useI18n();
+  return [
+    {href: '#/chinese', label: {zh: '语文', en: 'Chinese'}},
+    {href: '#/math', label: {zh: '数学', en: 'Math'}},
+    {href: '#/coding', label: {zh: '编程', en: 'Coding'}},
+    {href: '#features', label: {zh: '关于', en: 'Why Kuibu'}},
+  ];
+}
+
+export function Header({
+  mode,
+  onModeChange,
+}: {
+  mode: ThemeMode;
+  onModeChange: (mode: ThemeMode) => void;
+}) {
+  const {lang, setLang, t} = useI18n();
+  const isDark = mode === 'dark';
+  const navItems = useNavItems();
+  // The toggle shows the language you would switch TO, with its flag.
+  const nextLang = LANGUAGES.find((l) => l.id !== lang) ?? LANGUAGES[0];
+  const [sound, setSound] = useState(isSoundOn());
+
+  return (
+    <TopNav
+      label={t({zh: '跬步主导航', en: 'Kuibu main navigation'})}
+      heading={
+        <HStack gap={2} vAlign="center">
+          <a
+            href="https://kuibu.app"
+            aria-label={t({zh: '跬步 Kuibu 主页', en: 'Kuibu home'})}>
+            <KuibuLogo height={34} />
+          </a>
+        </HStack>
+      }
+      startContent={
+        <HStack className="kuibu-nav-desktop" gap={1} vAlign="center">
+          {navItems.map((item) => (
+            <TopNavItem
+              key={item.href}
+              label={t(item.label)}
+              href={item.href}
+            />
+          ))}
+        </HStack>
+      }
+      endContent={
+        <HStack gap={1} vAlign="center">
+          <Button
+            size="sm"
+            variant="ghost"
+            isIconOnly
+            icon={
+              <Icon
+                icon={sound ? SpeakerWaveIcon : SpeakerXMarkIcon}
+                size="sm"
+                color="inherit"
+              />
+            }
+            label={
+              sound
+                ? t({zh: '关闭音效', en: 'Turn sounds off'})
+                : t({zh: '开启音效', en: 'Turn sounds on'})
+            }
+            onClick={() => {
+              const next = !sound;
+              setSound(next);
+              setSoundOn(next);
+            }}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            label={`${t(
+              lang === 'zh'
+                ? {zh: '切换到英文', en: 'Switch to English'}
+                : {zh: '切换到中文', en: 'Switch to Chinese'},
+            )} ${nextLang.label}`}
+            onClick={() => withViewTransition(() => setLang(nextLang.id))}
+          >
+            <HStack gap={1} vAlign="center" as="span">
+              <span>{nextLang.label}</span>
+              <span
+                className={`fi fi-${nextLang.flag}`}
+                style={{width: '1.43em', height: '0.79em'}}
+                aria-hidden="true"
+              />
+            </HStack>
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            isIconOnly
+            icon={
+              <Icon
+                icon={isDark ? SunIcon : MoonIcon}
+                size="sm"
+                color="inherit"
+              />
+            }
+            label={
+              isDark
+                ? t({zh: '切换到浅色主题', en: 'Switch to light theme'})
+                : t({zh: '切换到深色主题', en: 'Switch to dark theme'})
+            }
+            onClick={() => onModeChange(isDark ? 'light' : 'dark')}
+          />
+          <HStack className="kuibu-nav-mobile" vAlign="center">
+            <DropdownMenu
+              presentation="popover"
+              placement="below"
+              alignment="end"
+              menuWidth={220}
+              hasChevron={false}
+              button={{
+                label: t({zh: '打开导航菜单', en: 'Open navigation menu'}),
+                variant: 'ghost',
+                size: 'sm',
+                isIconOnly: true,
+                icon: <Icon icon={Bars3Icon} size="sm" color="inherit" />,
+              }}
+              items={navItems.map((item) => ({
+                id: item.href,
+                label: t(item.label),
+                href: item.href,
+              }))}
+            />
+          </HStack>
+        </HStack>
+      }
+    />
+  );
+}
