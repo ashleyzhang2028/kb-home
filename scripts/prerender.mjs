@@ -85,6 +85,78 @@ const ROUTES = [
     links: [{href: '/math', zh: '返回数学乐园', en: 'Back to Math Playground'}],
   },
   {
+    path: '/math/sudoku',
+    zh: {
+      title: '数独 Sudoku',
+      description: '在线数独游戏：4×4、6×6、9×9 三种棋盘，入门到大师三个难度，唯一解保证，免费在线玩，适合小学生逻辑启蒙。',
+      h1: '数独',
+      body: '经典数独：每行、每列、每宫数字 1 到 n 各出现一次。4×4、6×6、9×9 三种棋盘，三个难度级别。',
+      other: 'Classic Sudoku: digits appear once in every row, column and box. Three board sizes and three difficulty levels.',
+    },
+    en: {
+      title: 'Sudoku',
+      description: 'Free online Sudoku with 4×4, 6×6 and 9×9 boards and three difficulty levels. Every puzzle has a unique solution — perfect logic practice for kids.',
+      h1: 'Sudoku',
+      body: 'Classic Sudoku: digits appear once in every row, column and box. Three board sizes and three difficulty levels.',
+      other: '经典数独：每行、每列、每宫数字各出现一次。三种棋盘，三个难度。',
+    },
+    links: [{href: '/math', zh: '返回数学乐园', en: 'Back to Math Playground'}],
+  },
+  {
+    path: '/math/killer',
+    zh: {
+      title: '杀手数独 Killer Sudoku',
+      description: '杀手数独（Killer Sudoku）在线玩：数独规则加上笼内数字求和，6×6 与 9×9 棋盘、三个难度，免费在线玩。',
+      h1: '杀手数独',
+      body: '杀手数独：数独规则之上，每个虚线笼内的数字之和等于角落标注的目标，笼内数字不重复。6×6 与 9×9 棋盘。',
+      other: 'Killer Sudoku: sudoku rules plus cage sums — the digits in each dashed cage add to its corner target without repeats.',
+    },
+    en: {
+      title: 'Killer Sudoku',
+      description: 'Play Killer Sudoku online: Sudoku rules plus cage sums, on 6×6 and 9×9 boards with three difficulty levels. Free.',
+      h1: 'Killer Sudoku',
+      body: 'Killer Sudoku: sudoku rules plus cage sums — the digits in each dashed cage add to its corner target without repeats.',
+      other: '杀手数独：数独规则加上笼内求和，虚线笼里的数字要凑出目标。',
+    },
+    links: [{href: '/math', zh: '返回数学乐园', en: 'Back to Math Playground'}],
+  },
+  {
+    path: '/math/24',
+    zh: {
+      title: '24 点 — 算术扑克小游戏',
+      description: '24 点小游戏：用加减乘除把四个数字算成 24，经典口算心算训练，免费在线玩，适合小学生。',
+      h1: '24 点',
+      body: '24 点：用加减乘除把四个数字算成 24。先点一个数再点运算符号，一步一步合并。',
+      other: 'The classic 24 game: combine four numbers with + − × ÷ to make 24, step by step.',
+    },
+    en: {
+      title: 'Make 24 — Arithmetic Card Game',
+      description: 'The classic 24 game: combine four numbers with + − × ÷ to make 24. Great mental-math practice for kids, free to play.',
+      h1: 'Make 24',
+      body: 'The classic 24 game: combine four numbers with + − × ÷ to make 24, step by step.',
+      other: '24 点：用加减乘除把四个数字算成 24。',
+    },
+    links: [{href: '/math', zh: '返回数学乐园', en: 'Back to Math Playground'}],
+  },
+  {
+    path: '/math/lightsout',
+    zh: {
+      title: '点亮星星 Lights Out',
+      description: '点灯小游戏 Lights Out：点亮/熄灭格子与相邻四格联动，把灯全部熄灭即过关，3×3 到 5×5 棋盘，免费在线玩。',
+      h1: '点亮星星',
+      body: '点灯谜题：点一个格子，它和上下左右的灯会一起亮或灭，把灯全部熄灭就赢。3×3 到 5×5 棋盘。',
+      other: 'Lights Out: tapping a cell flips it and its neighbours — turn every light off to win.',
+    },
+    en: {
+      title: 'Lights Out',
+      description: 'Lights Out puzzle: tapping a cell flips it and its neighbours — turn every light off. 3×3 to 5×5 boards, free to play.',
+      h1: 'Lights Out',
+      body: 'Lights Out: tapping a cell flips it and its neighbours — turn every light off to win.',
+      other: '点灯谜题：点一个格子带动四邻，把灯全部熄灭。',
+    },
+    links: [{href: '/math', zh: '返回数学乐园', en: 'Back to Math Playground'}],
+  },
+  {
     path: '/chinese',
     zh: {
       title: '语文',

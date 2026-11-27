@@ -9,6 +9,7 @@ import '@astryxdesign/core/astryx.css';
 import './motion.css';
 import './header.css';
 import './takuzu.css';
+import './puzzles.css';
 import '../astryx-themes';
 import App from './App';
 

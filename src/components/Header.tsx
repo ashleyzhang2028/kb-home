@@ -1,8 +1,9 @@
 import {useState} from 'react';
 import {TopNav, TopNavItem} from '@astryxdesign/core/TopNav';
-import {DropdownMenu} from '@astryxdesign/core/DropdownMenu';
+import {DropdownMenu, DropdownMenuItem} from '@astryxdesign/core/DropdownMenu';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
+import {Avatar} from '@astryxdesign/core/Avatar';
 import {HStack} from '@astryxdesign/core/Layout';
 import {
   Bars3Icon,
@@ -10,11 +11,13 @@ import {
   SpeakerWaveIcon,
   SpeakerXMarkIcon,
   SunIcon,
+  UserCircleIcon,
 } from '@heroicons/react/24/outline';
 import {isSoundOn, setSoundOn} from '../audio';
 import {withViewTransition} from '../viewTransition';
 import {KuibuLogo} from './Logo';
 import {useI18n, LANGUAGES, localizedPath} from '../i18n';
+import {useAuth} from '../cloud/auth';
 import type {ThemeMode} from '../App';
 
 /** Shared nav destinations: inline on desktop, dropdown on mobile. */
@@ -36,6 +39,7 @@ export function Header({
   onModeChange: (mode: ThemeMode) => void;
 }) {
   const {lang, t} = useI18n();
+  const {cloudEnabled, authReady, session, displayName, signOut} = useAuth();
   const isDark = mode === 'dark';
   const navItems = useNavItems();
   // The toggle shows the language you would switch TO, with its flag.
@@ -158,6 +162,57 @@ export function Header({
               }))}
             />
           </HStack>
+          {cloudEnabled && authReady ? (
+            session ? (
+              <DropdownMenu
+                presentation="popover"
+                placement="below"
+                alignment="end"
+                menuWidth={220}
+                hasChevron={false}
+                button={{
+                  label: t({
+                    zh: '打开账号菜单',
+                    en: 'Open account menu',
+                  }),
+                  variant: 'ghost',
+                  size: 'sm',
+                  isIconOnly: true,
+                  icon: (
+                    <Avatar
+                      name={displayName || session.user.email || ''}
+                      size="sm"
+                    />
+                  ),
+                }}>
+                <DropdownMenuItem
+                  label={t({zh: '个人资料', en: 'My profile'})}
+                  href="/profile"
+                />
+                <DropdownMenuItem
+                  label={t({zh: '退出登录', en: 'Sign out'})}
+                  onClick={() => {
+                    signOut().then(() => {
+                      history.pushState({}, '', '/');
+                      window.dispatchEvent(new PopStateEvent('popstate'));
+                    });
+                  }}
+                />
+              </DropdownMenu>
+            ) : (
+              <Button
+                size="sm"
+                variant="ghost"
+                isIconOnly
+                icon={<Icon icon={UserCircleIcon} size="sm" color="inherit" />}
+                label={t({zh: '登录 / 注册', en: 'Sign in'})}
+                onClick={() => {
+                  history.pushState({}, '', '/login');
+                  window.dispatchEvent(new PopStateEvent('popstate'));
+                }}
+              />
+            )
+          ) : null}
         </HStack>
       }
     />

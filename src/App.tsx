@@ -11,13 +11,22 @@ import {Subjects} from './components/Subjects';
 import {Features} from './components/Features';
 import {Footer} from './components/Footer';
 import {setPageMeta} from './seo';
+import {AuthProvider, useAuth} from './cloud/auth';
 
 // Route pages are code-split: only the home page ships in the first bundle.
 const MathHub = lazy(() => import('./components/MathHub'));
 const MathTeaser = lazy(() => import('./components/MathTeaser'));
 const TakuzuBattle = lazy(() => import('./components/TakuzuBattle'));
+const SudokuPlay = lazy(() => import('./components/SudokuPlay'));
+const KillerPlay = lazy(() => import('./components/KillerPlay'));
+const Game24 = lazy(() => import('./components/Game24'));
+const LightsOut = lazy(() => import('./components/LightsOut'));
 const SubjectPage = lazy(() => import('./components/SubjectPage'));
 const ScratchGroupPage = lazy(() => import('./components/ScratchCatalog'));
+const LoginPage = lazy(() => import('./components/LoginPage'));
+const ResetPasswordPage = lazy(() => import('./components/ResetPasswordPage'));
+const AuthCallback = lazy(() => import('./components/AuthCallback'));
+const ProfilePage = lazy(() => import('./components/ProfilePage'));
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -29,9 +38,17 @@ type Route = {
     | 'math'
     | 'math-dash'
     | 'math-takuzu'
+    | 'sudoku'
+    | 'killer'
+    | 'game24'
+    | 'lightsout'
     | 'chinese'
     | 'coding'
-    | 'coding-group';
+    | 'coding-group'
+    | 'login'
+    | 'reset-password'
+    | 'auth-callback'
+    | 'profile';
   anchor: string | null;
   group: string | null;
   lang: Lang;
@@ -70,6 +87,14 @@ function parsePath(): Route {
   const anchor = path === '/' && hash.length > 1 ? hash.slice(1) : null;
   if (path === '/math/dash') return {page: 'math-dash', anchor: null, group: null, lang};
   if (path === '/math/takuzu') return {page: 'math-takuzu', anchor: null, group: null, lang};
+  if (path === '/math/sudoku') return {page: 'sudoku', anchor: null, group: null, lang};
+  if (path === '/math/killer') return {page: 'killer', anchor: null, group: null, lang};
+  if (path === '/math/24') return {page: 'game24', anchor: null, group: null, lang};
+  if (path === '/math/lightsout') return {page: 'lightsout', anchor: null, group: null, lang};
+  if (path === '/login') return {page: 'login', anchor: null, group: null, lang};
+  if (path === '/reset-password') return {page: 'reset-password', anchor: null, group: null, lang};
+  if (path === '/auth/callback') return {page: 'auth-callback', anchor: null, group: null, lang};
+  if (path === '/profile') return {page: 'profile', anchor: null, group: null, lang};
   if (path === '/math') return {page: 'math', anchor: null, group: null, lang};
   if (path === '/chinese') return {page: 'chinese', anchor: null, group: null, lang};
   if (path.startsWith('/coding/')) {
@@ -100,8 +125,16 @@ function isKnownPath(path: string): boolean {
     p === '/math' ||
     p === '/math/dash' ||
     p === '/math/takuzu' ||
+    p === '/math/sudoku' ||
+    p === '/math/killer' ||
+    p === '/math/24' ||
+    p === '/math/lightsout' ||
     p === '/chinese' ||
     p === '/coding' ||
+    p === '/login' ||
+    p === '/reset-password' ||
+    p === '/auth/callback' ||
+    p === '/profile' ||
     /^\/coding\/(a33|b31|book)$/.test(p)
   );
 }
@@ -136,6 +169,34 @@ function SeoSync({route}: {route: Route}) {
           en: 'Takuzu (Binary) is a classic logic grid puzzle: pairs of ⭕ and ❌ in every row and column, no triads, no duplicate lines. Four board sizes, free to play.',
         },
       },
+      sudoku: {
+        title: {zh: '数独 Sudoku', en: 'Sudoku'},
+        description: {
+          zh: '在线数独游戏：4×4、6×6、9×9 三种棋盘，入门到大师三个难度，唯一解保证，免费在线玩，适合小学生逻辑启蒙。',
+          en: 'Free online Sudoku with 4×4, 6×6 and 9×9 boards and three difficulty levels. Every puzzle has a unique solution — perfect logic practice for kids.',
+        },
+      },
+      killer: {
+        title: {zh: '杀手数独 Killer Sudoku', en: 'Killer Sudoku'},
+        description: {
+          zh: '杀手数独（Killer Sudoku）在线玩：数独规则加上笼内数字求和，6×6 与 9×9 棋盘、三个难度，免费在线玩。',
+          en: 'Play Killer Sudoku online: Sudoku rules plus cage sums, on 6×6 and 9×9 boards with three difficulty levels. Free.',
+        },
+      },
+      game24: {
+        title: {zh: '24 点 — 算术扑克小游戏', en: 'Make 24 — Arithmetic Card Game'},
+        description: {
+          zh: '24 点小游戏：用加减乘除把四个数字算成 24，经典口算心算训练，免费在线玩，适合小学生。',
+          en: 'The classic 24 game: combine four numbers with + − × ÷ to make 24. Great mental-math practice for kids, free to play.',
+        },
+      },
+      lightsout: {
+        title: {zh: '点亮星星 Lights Out', en: 'Lights Out'},
+        description: {
+          zh: '点灯小游戏 Lights Out：点亮/熄灭格子与相邻四格联动，把灯全部熄灭即过关，3×3 到 5×5 棋盘，免费在线玩。',
+          en: 'Lights Out puzzle: tapping a cell flips it and its neighbours — turn every light off. 3×3 to 5×5 boards, free to play.',
+        },
+      },
       chinese: {
         title: {zh: '语文', en: 'Chinese'},
         description: {
@@ -151,6 +212,13 @@ function SeoSync({route}: {route: Route}) {
         },
       },
     };
+    // Auth pages carry no content for crawlers — keep them out of the index.
+    const AUTH_PAGES: Partial<Record<Route['page'], {title: Bi}>> = {
+      login: {title: {zh: '登录 / 注册', en: 'Sign in'}},
+      'reset-password': {title: {zh: '重设密码', en: 'Reset password'}},
+      'auth-callback': {title: {zh: '正在登录', en: 'Signing in'}},
+      profile: {title: {zh: '我的资料', en: 'My profile'}},
+    };
     const info =
       route.page === 'coding-group'
         ? {
@@ -158,6 +226,28 @@ function SeoSync({route}: {route: Route}) {
             description: SEO.coding!.description,
           }
         : SEO[route.page];
+    if (AUTH_PAGES[route.page]) {
+      setPageMeta(
+        {
+          title: t(AUTH_PAGES[route.page]!.title),
+          description: t({
+            zh: '登录跬步，游戏进度云端保存。',
+            en: 'Sign in to Kuibu to keep game progress in the cloud.',
+          }),
+        },
+        lang,
+      );
+      document
+        .querySelector('meta[name="robots"]')
+        ?.setAttribute('content', 'noindex, nofollow');
+      return () =>
+        document
+          .querySelector('meta[name="robots"]')
+          ?.setAttribute('content', 'index, follow');
+    }
+    document
+      .querySelector('meta[name="robots"]')
+      ?.setAttribute('content', 'index, follow');
     // Home (and any route without its own entry) gets the localized default.
     setPageMeta(
       info
@@ -281,43 +371,97 @@ export default function App() {
   return (
     <I18nProvider lang={route.lang}>
       <SeoSync route={route} />
-      <Theme theme={themes[defaultThemeSlug]} mode={mode}>
-        <Layout
-          height="auto"
-          contentWidth={1120}
-          header={
-            <VStack paddingBlockStart={4} paddingBlockEnd={6} paddingInline={2}>
-              <Header mode={mode} onModeChange={changeMode} />
-            </VStack>
-          }
-          content={
-            <LayoutContent role="main" padding={6} isScrollable={false}>
-              <Suspense fallback={null}>
-                {route.page === 'math' ? (
-                  <MathHub />
-                ) : route.page === 'math-dash' ? (
-                  <MathTeaser />
-                ) : route.page === 'math-takuzu' ? (
-                  <TakuzuBattle />
-                ) : route.page === 'chinese' ? (
-                  <SubjectPage slug="chinese" />
-                ) : route.page === 'coding' ? (
-                  <SubjectPage slug="coding" />
-                ) : route.page === 'coding-group' && route.group ? (
-                  <ScratchGroupPage groupKey={route.group} />
-                ) : (
-                  <VStack gap={10}>
-                    <Hero scheme={scheme} />
-                    <Subjects />
-                    <Features />
-                  </VStack>
-                )}
-              </Suspense>
-            </LayoutContent>
-          }
-          footer={<Footer />}
-        />
-      </Theme>
+      <AuthProvider>
+        <AppShell route={route} scheme={scheme} mode={mode} changeMode={changeMode} />
+      </AuthProvider>
     </I18nProvider>
+  );
+}
+
+/** Everything inside the auth provider (needs the session for guards). */
+function AppShell({
+  route,
+  scheme,
+  mode,
+  changeMode,
+}: {
+  route: Route;
+  scheme: 'light' | 'dark';
+  mode: ThemeMode;
+  changeMode: (next: ThemeMode) => void;
+}) {
+  const {cloudEnabled, authReady, session} = useAuth();
+
+  // Sign-in migration: pull cloud progress over local records (cloud wins
+  // per key, local fills gaps) — idempotent on every sign-in.
+  useEffect(() => {
+    if (authReady && session) {
+      void import('./cloud/progress').then((m) => m.syncProgressOnLogin());
+    }
+  }, [authReady, session?.user?.id]);
+
+  // /profile guard: signed-out visitors go to /login (with a return path).
+  useEffect(() => {
+    if (route.page !== 'profile' || !cloudEnabled || !authReady) return;
+    if (!session) {
+      history.replaceState({}, '', '/login?next=/profile');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
+  }, [route.page, cloudEnabled, authReady, session]);
+
+  return (
+    <Theme theme={themes[defaultThemeSlug]} mode={mode}>
+      <Layout
+        height="auto"
+        contentWidth={1120}
+        header={
+          <VStack paddingBlockStart={4} paddingBlockEnd={6} paddingInline={2}>
+            <Header mode={mode} onModeChange={changeMode} />
+          </VStack>
+        }
+        content={
+          <LayoutContent role="main" padding={6} isScrollable={false}>
+            <Suspense fallback={null}>
+              {route.page === 'math' ? (
+                <MathHub />
+              ) : route.page === 'math-dash' ? (
+                <MathTeaser />
+              ) : route.page === 'math-takuzu' ? (
+                <TakuzuBattle />
+              ) : route.page === 'sudoku' ? (
+                <SudokuPlay />
+              ) : route.page === 'killer' ? (
+                <KillerPlay />
+              ) : route.page === 'game24' ? (
+                <Game24 />
+              ) : route.page === 'lightsout' ? (
+                <LightsOut />
+              ) : route.page === 'login' ? (
+                <LoginPage />
+              ) : route.page === 'reset-password' ? (
+                <ResetPasswordPage />
+              ) : route.page === 'auth-callback' ? (
+                <AuthCallback />
+              ) : route.page === 'profile' ? (
+                <ProfilePage />
+              ) : route.page === 'chinese' ? (
+                <SubjectPage slug="chinese" />
+              ) : route.page === 'coding' ? (
+                <SubjectPage slug="coding" />
+              ) : route.page === 'coding-group' && route.group ? (
+                <ScratchGroupPage groupKey={route.group} />
+              ) : (
+                <VStack gap={10}>
+                  <Hero scheme={scheme} />
+                  <Subjects />
+                  <Features />
+                </VStack>
+              )}
+            </Suspense>
+          </LayoutContent>
+        }
+        footer={<Footer />}
+      />
+    </Theme>
   );
 }

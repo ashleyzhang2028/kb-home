@@ -2,9 +2,16 @@
  * Takuzu (Binary / Binairo) board: Excel-like labeled grid, responsive cell sizing,
  * row shine and confetti for the win celebration.
  */
-/* Page title: display-2 stepped down two sizes on the type scale (4xl → 2xl). */
+/* Page title: display-2 stepped down two sizes on the type scale (4xl → 2xl),
+   and one more step down on phones so the long title fits. */
 .kuibu-tk-title {
   font-size: var(--font-size-2xl);
+}
+
+@media (max-width: 767px) {
+  .kuibu-tk-title {
+    font-size: var(--font-size-xl);
+  }
 }
 
 .kuibu-tk-board {

@@ -29,7 +29,8 @@ import {
 } from '../data/takuzu';
 import {useI18n, type Bi} from '../i18n';
 import {useReveal, revealProps} from '../useReveal';
-import {readNumber, writeStore} from '../storage';
+import {readNumber} from '../storage';
+import {saveProgress} from '../cloud/progress';
 import {Celebration} from './Celebration';
 import {
   playCircle,
@@ -95,8 +96,8 @@ export function TakuzuBattle() {
   // New puzzle whenever the size or level changes.
   useEffect(() => {
     newPuzzle();
-    writeStore('kuibu.takuzu.size', String(sizeIdx));
-    writeStore('kuibu.takuzu.level', String(levelIdx));
+    saveProgress('kuibu.takuzu.size', String(sizeIdx));
+    saveProgress('kuibu.takuzu.level', String(levelIdx));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sizeIdx, levelIdx]);
 

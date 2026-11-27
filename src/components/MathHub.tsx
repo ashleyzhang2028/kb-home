@@ -10,6 +10,7 @@ import {Section} from '@astryxdesign/core/Section';
 import {
   CalculatorIcon,
   CubeIcon,
+  LightBulbIcon,
   PuzzlePieceIcon,
   XCircleIcon,
 } from '@heroicons/react/24/outline';
@@ -57,6 +58,58 @@ const GAMES: GameCardDef[] = [
     href: '/math/takuzu',
   },
   {
+    icon: PuzzlePieceIcon,
+    variant: 'green',
+    hue: 'green',
+    name: {zh: '数独', en: 'Sudoku'},
+    desc: {
+      zh: '经典数独：行、列、宫数字各不重复，4×4 到 9×9。',
+      en: 'Classic Sudoku: unique digits per row, column and box — 4×4 to 9×9.',
+    },
+    badge: {zh: '进入', en: 'Open'},
+    badgeVariant: 'success',
+    href: '/math/sudoku',
+  },
+  {
+    icon: PuzzlePieceIcon,
+    variant: 'teal',
+    hue: 'teal',
+    name: {zh: '杀手数独', en: 'Killer Sudoku'},
+    desc: {
+      zh: '数独 + 笼内求和：虚线笼里的数字要凑出目标。',
+      en: 'Sudoku plus cage sums: fill each dashed cage to its target.',
+    },
+    badge: {zh: '进入', en: 'Open'},
+    badgeVariant: 'success',
+    href: '/math/killer',
+  },
+  {
+    icon: CalculatorIcon,
+    variant: 'orange',
+    hue: 'orange',
+    name: {zh: '24 点', en: 'Make 24'},
+    desc: {
+      zh: '四个数，加减乘除，算出 24。',
+      en: 'Four numbers, four operations — make 24.',
+    },
+    badge: {zh: '进入', en: 'Open'},
+    badgeVariant: 'success',
+    href: '/math/24',
+  },
+  {
+    icon: LightBulbIcon,
+    variant: 'pink',
+    hue: 'pink',
+    name: {zh: '点亮星星', en: 'Lights Out'},
+    desc: {
+      zh: '点一格带动四邻，把灯全部熄灭。',
+      en: 'Tap a cell to flip its cross — dark them all.',
+    },
+    badge: {zh: '进入', en: 'Open'},
+    badgeVariant: 'success',
+    href: '/math/lightsout',
+  },
+  {
     icon: CubeIcon,
     variant: 'purple',
     hue: 'purple',
@@ -64,18 +117,6 @@ const GAMES: GameCardDef[] = [
     desc: {
       zh: '认一认三角形、正方形和立体图形。',
       en: 'Spot triangles, squares and solids.',
-    },
-    badge: {zh: '规划中', en: 'Planned'},
-    badgeVariant: 'neutral',
-  },
-  {
-    icon: PuzzlePieceIcon,
-    variant: 'green',
-    hue: 'green',
-    name: {zh: '逻辑推理', en: 'Logic'},
-    desc: {
-      zh: '找规律、排顺序、玩一玩推理小游戏。',
-      en: 'Patterns, order and little puzzles.',
     },
     badge: {zh: '规划中', en: 'Planned'},
     badgeVariant: 'neutral',

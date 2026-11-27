@@ -18,7 +18,8 @@ import {
 } from '@heroicons/react/24/solid';
 import {useI18n, type Bi} from '../i18n';
 import {useReveal, revealProps} from '../useReveal';
-import {readNumber, writeStore} from '../storage';
+import {readNumber} from '../storage';
+import {saveProgress} from '../cloud/progress';
 import {
   isSoundOn,
   playClick,
@@ -215,7 +216,7 @@ export function MathTeaser() {
 
   // Persist the chosen level; regenerate a question for it.
   useEffect(() => {
-    writeStore(LEVEL_KEY, String(level));
+    saveProgress(LEVEL_KEY, String(level));
     setQuestion(makeQuestion(level));
     setStreak(0);
     setFeedback(null);
@@ -225,7 +226,7 @@ export function MathTeaser() {
 
   // Keep the best streak for this level in localStorage — no account needed.
   useEffect(() => {
-    writeStore(bestKey, String(best));
+    saveProgress(bestKey, String(best));
   }, [best, bestKey]);
 
   // Leave nothing running when the page unmounts.
@@ -291,7 +292,7 @@ export function MathTeaser() {
     stopBgm();
     playFinish();
     const record = Math.max(solvedRef.current, readNumber(sprintKey) ?? 0);
-    writeStore(sprintKey, String(record));
+    saveProgress(sprintKey, String(record));
     setSprintBest(record);
   }
 
