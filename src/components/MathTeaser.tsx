@@ -347,7 +347,7 @@ export function MathTeaser() {
     >
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
-          <Heading level={1} type="display-2" justify="center" textWrap="balance">
+          <Heading level={1} type="display-2" justify="center" textWrap="balance" className="kuibu-game-title">
             {t({zh: '口算冲关', en: 'Mental Math Dash'})}
           </Heading>
         </VStack>
@@ -501,7 +501,7 @@ export function MathTeaser() {
                   size="sm"
                   variant="ghost"
                   icon={<Icon icon={ArrowPathIcon} size="sm" color="inherit" />}
-                  label={t({zh: '换一题', en: 'New question'})}
+                  label={t({zh: '换题', en: 'New question'})}
                   onClick={skip}
                 />
               </>

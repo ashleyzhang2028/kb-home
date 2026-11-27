@@ -8,8 +8,17 @@ export function Footer() {
 
   return (
     <VStack gap={4} paddingBlock={6} paddingInline={3} width="100%">
-      {/* Brand block: motto on the left, QR on the right (stacks on phones) */}
-      <HStack gap={6} wrap="wrap" vAlign="center" hAlign="center" justify="center" width="100%">
+      {/* Brand block: logo + QR on the left, copyright on the right.
+          Tablet: copyright only. Phone: nothing at all. */}
+      <HStack
+        gap={6}
+        wrap="wrap"
+        vAlign="center"
+        hAlign="center"
+        justify="center"
+        width="100%"
+        className="kuibu-footer-brand"
+      >
         <VStack gap={2} hAlign="center" vAlign="end">
           <KuibuLogo height={34} />
         </VStack>
@@ -26,13 +35,18 @@ export function Footer() {
           />
         </VStack>
       </HStack>
-      {/* Legal line: full width, left-aligned at the page margin */}
-      <Text type="body" color="secondary" justify="start">
-        {t({
-          zh: `© ${new Date().getFullYear()} 跬步 Kuibu`,
-          en: `© ${new Date().getFullYear()} Kuibu`,
-        })}
-      </Text>
+      <HStack
+        className="kuibu-footer-brand kuibu-footer-legal"
+        justify="start"
+        width="100%"
+      >
+        <Text type="body" color="secondary" justify="start">
+          {t({
+            zh: `© ${new Date().getFullYear()} 跬步 Kuibu`,
+            en: `© ${new Date().getFullYear()} Kuibu`,
+          })}
+        </Text>
+      </HStack>
     </VStack>
   );
 }

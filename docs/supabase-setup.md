@@ -111,9 +111,16 @@ Supabase 内置 SMTP 仅适合测试（约 3–4 封/小时），生产必须自
 
 1. GitHub → Settings → Developer settings → OAuth Apps → New OAuth App
    - Homepage: `https://kuibu.app`
-   - Callback URL: `https://kuibu.app/auth/callback`
+   - Callback URL: `https://<your-project>.supabase.co/auth/v1/callback`
 2. 拿到 Client ID；生成 Client Secret
 3. Supabase → Authentication → Providers → GitHub → 启用，填入两者
+
+> **为什么回调是 Supabase 的地址而不是 kuibu.app？** OAuth 有两次回跳：
+> GitHub/Google 只负责把浏览器带回**登记过的回调**（Supabase 的
+> `/auth/v1/callback`，因为换 token 的 Client Secret 在 Supabase 服务端）；
+> Supabase 校验后再把浏览器重定向到你的站点
+> （`https://kuibu.app/auth/callback`，登记在 Supabase 的 Redirect URLs
+> 白名单，见第 2 节）。GitHub 和 Google 完全一致。
 
 ## 5. Google OAuth（面向海外用户；大陆需梯子）
 

@@ -3,18 +3,43 @@
  * pads, cages and tiles. Reuses the theme's scheme-aware color tokens.
  */
 
+/* Inactive game controls (number pad, erase, undo/redo): the accent border
+   and text fade to a whisper — same idle treatment as the Takuzu buttons.
+   Astryx marks disabled buttons with aria-disabled (no disabled attribute). */
+.kuibu-btn-idle[aria-disabled='true'] {
+  opacity: 0.1 !important;
+}
+
 /* --- Sudoku / Killer board --- */
 
+/* Puzzle game pages (Sudoku, Killer, 24, Lights Out): page titles step down
+   one size from display-2 — xl on every viewport. */
+.kuibu-game-title {
+  font-size: var(--font-size-xl);
+}
+
 .kuibu-sd-board {
+  /* Line weight matches Takuzu's 1.5px cell border. The gap equals the line
+     so the 3×3 separators fill it exactly. */
+  --kuibu-sd-line: 1.5px;
+  --kuibu-sd-gap: 1.5px;
   display: grid;
-  gap: 2px;
+  gap: var(--kuibu-sd-gap);
   width: 100%;
   max-width: 500px;
   margin-inline: auto;
-  background: var(--color-border);
-  border: 2px solid var(--color-border);
+  position: relative;
+  /* No per-cell gridlines: the gaps are painted with the same surface color
+     as the empty cells, so no lines show between cells, yet tinted states
+     (given / selected / same) stay separate tiles instead of merging into
+     blobs. Structure comes from the frame and the 3×3 separators only. */
+  --kuibu-sd-boxline: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  background: var(--color-background-surface);
+  border: var(--kuibu-sd-line) solid var(--kuibu-sd-boxline);
   border-radius: 10px;
-  padding: 2px;
+  padding: 0;
+  /* Square cells must not poke past the rounded outer frame. */
+  overflow: clip;
 }
 
 .kuibu-sd-cell {
@@ -25,7 +50,7 @@
   position: relative;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--color-background-surface);
   cursor: pointer;
   font-size: clamp(16px, 5vw, 30px);
@@ -37,7 +62,7 @@
 .kuibu-sd-cell:disabled,
 .kuibu-sd-cell.kuibu-sd-given {
   cursor: default;
-  background: var(--color-accent-muted);
+  background: color-mix(in srgb, var(--color-accent) 5%, transparent);
   font-weight: 800;
 }
 
@@ -52,13 +77,27 @@
   color: var(--color-text-teal);
 }
 
-/* Thicker lines between boxes. */
-.kuibu-sd-box-r {
-  margin-right: 3px;
+/* Box separators: one continuous 2px line per 3×3 boundary, drawn by the
+   board (see SudokuPlay / KillerPlay). z-index lifts them above the cells,
+   which are themselves positioned (position: relative) and would otherwise
+   paint over the lines and leave only the gap fragments visible. */
+.kuibu-sd-boxline {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--kuibu-sd-boxline);
 }
 
-.kuibu-sd-box-b {
-  margin-bottom: 3px;
+.kuibu-sd-boxline-v {
+  top: 0;
+  bottom: 0;
+  width: var(--kuibu-sd-line);
+}
+
+.kuibu-sd-boxline-h {
+  left: 0;
+  right: 0;
+  height: var(--kuibu-sd-line);
 }
 
 /* Failed check: magenta wash + ring, same language as the Takuzu board. */

@@ -1,6 +1,8 @@
 /*
  * Header responsive rules: inline nav links on wide screens, a hamburger
- * dropdown below 768px. Unlayered rules win over Astryx's @layer styles.
+ * dropdown below 768px. Unlayered rules win over Astryx's @layer styles;
+ * where Astryx emits its own high-specificity utilities (!important-grade
+ * chains), we use !important back.
  *
  * Minimal flag styles replacing the flag-icons package: only the two
  * language-toggle flags (中/EN) exist, served from public/img.
@@ -25,6 +27,67 @@
   display: none;
 }
 
+/* Outline glyphs (hamburger, account) read optically smaller than solid
+   ones (moon) at the same 16px — bump these two inside the 32px button. */
+.kuibu-nav-mobile button svg,
+.kuibu-icon-lg svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Language toggle: the default 16px inline padding is roomy for a two-glyph
+   label next to 32px icon buttons. */
+.kuibu-lang-toggle.kuibu-lang-toggle {
+  padding-inline: 8px;
+}
+
+/*
+ * Auth layout: one shared rounded card — brand panel left (with a divider),
+   form right, equal halves; the whole block centers horizontally and
+   vertically on desktop. Stacked on mobile, brand panel hidden.
+ */
+.kuibu-auth-card {
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+/* Mobile-only login title: display-2 is too loud for a 390px card. */
+.kuibu-auth-mobile-title {
+  font-size: var(--font-size-xl);
+}
+
+.astryx-layout-content:has(.kuibu-auth-page) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 220px);
+}
+
+.kuibu-auth-layout {
+  align-items: stretch;
+}
+
+.kuibu-auth-brand {
+  display: flex;
+  width: 50%;
+  border-inline-end: 1px solid var(--color-border);
+}
+
+.kuibu-auth-form {
+  width: 50%;
+  flex: 1;
+}
+
+.kuibu-only-mobile {
+  display: none;
+}
+
+.kuibu-levels-mobile {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .kuibu-nav-desktop {
     display: none;
@@ -36,6 +99,43 @@
      buttons do not fit); hide it so everything shares one line. */
   .kuibu-logo-tagline {
     display: none;
+  }
+  /* Mobile: the mark at 80% of its desktop height (34px → ~27px). */
+  .kuibu-logo {
+    height: 27.2px;
+  }
+  /* Tagline hidden: nudge the wordmark down to sit on the steps' visual
+     center (the SVG box includes empty headroom for the star). */
+  .kuibu-logo-text {
+    transform: translateY(2px);
+  }
+
+  /* Auth pages: single column on phones — brand panel hidden, the form
+     full-width, the mobile title takes over. */
+  .kuibu-auth-brand {
+    display: none;
+  }
+  .kuibu-auth-form {
+    width: 100%;
+  }
+  .kuibu-auth-layout {
+    flex-direction: column;
+  }
+  .kuibu-auth-page {
+    display: block;
+    min-height: 0;
+  }
+  .kuibu-only-mobile {
+    display: block;
+  }
+  .kuibu-only-desktop {
+    display: none;
+  }
+  .kuibu-levels-desktop {
+    display: none;
+  }
+  .kuibu-levels-mobile {
+    display: flex;
   }
 
   /* Halve the side margins on mobile: the content padding AND Astryx's
@@ -51,19 +151,27 @@
   }
 }
 
-/*
- * Math difficulty picker: the segmented ladder on wide screens, a compact
- * dropdown on phones (seven long labels do not fit one row at 375px).
- */
-.kuibu-levels-mobile {
-  display: none;
+/* Footer density by viewport: full brand block + copyright on desktop,
+   logo + QR only on tablets, nothing but spacing on phones. */
+@media (min-width: 1024px) {
+  .kuibu-footer-brand,
+  .kuibu-footer-legal {
+    display: flex;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .kuibu-footer-brand {
+    display: flex;
+  }
+  .kuibu-footer-legal {
+    display: none;
+  }
 }
 
 @media (max-width: 767px) {
-  .kuibu-levels-desktop {
+  .kuibu-footer-brand,
+  .kuibu-footer-legal {
     display: none;
-  }
-  .kuibu-levels-mobile {
-    display: flex;
   }
 }

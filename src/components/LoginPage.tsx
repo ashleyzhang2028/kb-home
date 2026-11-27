@@ -10,11 +10,18 @@ import {
   SegmentedControlItem,
 } from '@astryxdesign/core/SegmentedControl';
 import {TextInput} from '@astryxdesign/core/TextInput';
+import {Icon} from '@astryxdesign/core/Icon';
+import {
+  CloudIcon,
+  DevicePhoneMobileIcon,
+  TrophyIcon,
+} from '@heroicons/react/24/outline';
 import {
   githubIcon,
   googleIcon,
 } from './oauthIcons';
 import {useAuth, type AuthError} from '../cloud/auth';
+import {KuibuLogo} from './Logo';
 import {
   MAX_CODE_ATTEMPTS,
   MIN_PASSWORD_LENGTH,
@@ -113,8 +120,8 @@ export function LoginPage() {
   // The cloud is not configured: hide auth entirely.
   if (!cloudEnabled) {
     return (
-      <Section variant="transparent" padding={0} paddingInline={6}>
-        <Card variant="muted" maxWidth={420}>
+      <Section variant="transparent" padding={0} paddingInline={6} className="kuibu-auth-page">
+        <Card maxWidth={420}>
           <Text type="body" color="secondary">
             {t({
               zh: '登录功能暂未开放。',
@@ -274,37 +281,86 @@ export function LoginPage() {
   const errText = error ? t(error.bi) : null;
 
   return (
-    <Section variant="transparent" padding={0} paddingInline={6}>
-      <VStack gap={5} hAlign="center">
-        <VStack {...{}} gap={2} hAlign="center">
-          <Heading level={1} type="display-2" justify="center">
-            {t({zh: '登录 跬步', en: 'Sign in to Kuibu'})}
-          </Heading>
-          <Text type="body" color="secondary" justify="center" textWrap="balance">
-            {t({
-              zh: '登录后游戏进度和纪录云端保存，多设备同步；不登录也完全可以玩。',
-              en: 'Sign in to keep progress and records in the cloud across devices — playing without an account works too.',
-            })}
-          </Text>
-        </VStack>
+    <Section
+      variant="transparent"
+      padding={0}
+      paddingInline={6}
+      width="100%"
+      className="kuibu-auth-page"
+    >
+      <Card className="kuibu-auth-card">
+        <HStack gap={0} vAlign="stretch" className="kuibu-auth-layout">
+          {/* Brand panel — desktop only */}
+          <VStack
+            gap={4}
+            hAlign="start"
+            justify="center"
+            className="kuibu-auth-brand"
+            style={{padding: 'var(--spacing-6)'}}
+          >
+            <Heading level={2} justify="start">
+              {t({zh: '登录', en: 'Sign in'})}
+            </Heading>
+            <VStack gap={2} hAlign="start">
+              <HStack gap={2} vAlign="center">
+                <Icon icon={CloudIcon} size="sm" color="accent" />
+                <Text type="body">{t({zh: '进度和纪录云端保存', en: 'Progress saved in the cloud'})}</Text>
+              </HStack>
+              <HStack gap={2} vAlign="center">
+                <Icon icon={DevicePhoneMobileIcon} size="sm" color="accent" />
+                <Text type="body">{t({zh: '手机、平板、电脑多设备同步', en: 'Synced across devices'})}</Text>
+              </HStack>
+              <HStack gap={2} vAlign="center">
+                <Icon icon={TrophyIcon} size="sm" color="accent" />
+                <Text type="body">{t({zh: '排行榜即将上线', en: 'Leaderboards coming soon'})}</Text>
+              </HStack>
+            </VStack>
+          </VStack>
 
-        <Card variant="muted" maxWidth={440}>
-          <VStack gap={4}>
-            <SegmentedControl
-              value={tab}
-              onChange={(v) => {
-                clear();
-                setTab(v as Tab);
-                setResetting(false);
-                setCodeSent(false);
-                setCode('');
-              }}
-              label={t({zh: '登录或注册', en: 'Sign in or register'})}
-              size="sm"
-             >
-              <SegmentedControlItem value="login" label={t({zh: '登录', en: 'Sign in'})} />
-              <SegmentedControlItem value="register" label={t({zh: '注册', en: 'Register'})} />
-            </SegmentedControl>
+          {/* Form column */}
+          <VStack
+            gap={4}
+            hAlign="center"
+            className="kuibu-auth-form"
+            style={{padding: 'var(--spacing-6)'}}
+          >
+            <Heading level={1} type="display-2" justify="center" className="kuibu-only-mobile kuibu-auth-mobile-title">
+              {t({zh: '登录', en: 'Sign in'})}
+            </Heading>
+            <VStack gap={4} width="100%">
+            <HStack gap={2} width="100%">
+              <SegmentedControl
+                value={tab}
+                onChange={(v) => {
+                  clear();
+                  setTab(v as Tab);
+                  setResetting(false);
+                  setCodeSent(false);
+                  setCode('');
+                }}
+                label={t({zh: '登录或注册', en: 'Sign in or register'})}
+                size="sm"
+              >
+                <SegmentedControlItem value="login" label={t({zh: '登录', en: 'Sign in'})} />
+                <SegmentedControlItem value="register" label={t({zh: '注册', en: 'Register'})} />
+              </SegmentedControl>
+              {tab === 'login' && !resetting ? (
+                <SegmentedControl
+                  value={method}
+                  onChange={(v) => {
+                    clear();
+                    setMethod(v as LoginMethod);
+                    setCodeSent(false);
+                    setCode('');
+                  }}
+                  label={t({zh: '登录方式', en: 'Sign-in method'})}
+                  size="sm"
+                >
+                  <SegmentedControlItem value="password" label={t({zh: '密码', en: 'Password'})} />
+                  <SegmentedControlItem value="code" label={t({zh: '验证码', en: 'Code'})} />
+                </SegmentedControl>
+              ) : null}
+            </HStack>
 
             {noticeText ? (
               <Badge variant="blue" label={noticeText} role="status" />
@@ -315,7 +371,7 @@ export function LoginPage() {
             {codeLocked ? (
               <Badge
                 variant="warning"
-               
+
                 role="status"
                 label={t({
                   zh: '验证码输错次数太多，请重新发送。',
@@ -327,21 +383,6 @@ export function LoginPage() {
             {/* ---------- LOGIN ---------- */}
             {tab === 'login' && !resetting ? (
               <>
-                <SegmentedControl
-                  value={method}
-                  onChange={(v) => {
-                    clear();
-                    setMethod(v as LoginMethod);
-                    setCodeSent(false);
-                    setCode('');
-                  }}
-                  label={t({zh: '登录方式', en: 'Sign-in method'})}
-                  size="sm"
-                 >
-                  <SegmentedControlItem value="password" label={t({zh: '密码登录', en: 'Password'})} />
-                  <SegmentedControlItem value="code" label={t({zh: '验证码登录', en: 'Email code'})} />
-                </SegmentedControl>
-
                 <TextInput
                   label={t({zh: '邮箱', en: 'Email'})}
                   type="email"
@@ -412,27 +453,20 @@ export function LoginPage() {
                   </>
                 )}
 
-                <VStack gap={2}>
-                  <Text type="body" color="secondary" justify="center">
-                    {t({zh: '或使用以下账号快捷登录', en: 'Or continue with'})}
-                  </Text>
-                  <HStack gap={2}>
-                    <Button
-                      variant="secondary"
-                     
-                      label={t({zh: 'GitHub', en: 'GitHub'})}
-                      endContent={githubIcon}
-                      onClick={() => signInWithOAuth('github', next.current)}
-                    />
-                    <Button
-                      variant="secondary"
-                     
-                      label={t({zh: 'Google', en: 'Google'})}
-                      endContent={googleIcon}
-                      onClick={() => signInWithOAuth('google', next.current)}
-                    />
-                  </HStack>
-                </VStack>
+                <HStack gap={2} hAlign="center">
+                  <Button
+                    variant="secondary"
+                    label={t({zh: 'GitHub', en: 'GitHub'})}
+                    endContent={githubIcon}
+                    onClick={() => signInWithOAuth('github', next.current)}
+                  />
+                  <Button
+                    variant="secondary"
+                    label={t({zh: 'Google', en: 'Google'})}
+                    endContent={googleIcon}
+                    onClick={() => signInWithOAuth('google', next.current)}
+                  />
+                </HStack>
               </>
             ) : null}
 
@@ -479,16 +513,24 @@ export function LoginPage() {
                   status={emailStatus()}
                   autoComplete="email"
                 />
+                <HStack justify="between" width="100%" vAlign="center">
+                  <Text type="body" color="primary">
+                    {t({zh: '密码', en: 'Password'})}
+                  </Text>
+                  <Text type="body" color="secondary">
+                    {t({
+                      zh: `至少 ${MIN_PASSWORD_LENGTH} 位，建议字母加数字`,
+                      en: `At least ${MIN_PASSWORD_LENGTH} characters, letters and digits`,
+                    })}
+                  </Text>
+                </HStack>
                 <TextInput
                   label={t({zh: '密码', en: 'Password'})}
+                  isLabelHidden
                   type="password"
                   value={password}
                   onChange={setPassword}
                   status={passwordStatus()}
-                  description={t({
-                    zh: `至少 ${MIN_PASSWORD_LENGTH} 位，建议字母加数字`,
-                    en: `At least ${MIN_PASSWORD_LENGTH} characters, letters and digits`,
-                  })}
                   autoComplete="new-password"
                 />
                 <TextInput
@@ -545,15 +587,9 @@ export function LoginPage() {
               </>
             ) : null}
           </VStack>
-        </Card>
-
-        <Button
-          size="sm"
-          variant="ghost"
-          label={t({zh: '先不登录，随便逛逛', en: 'Not now — just browsing'})}
-          onClick={() => navigate('/')}
-        />
-      </VStack>
+          </VStack>
+        </HStack>
+      </Card>
     </Section>
   );
 }

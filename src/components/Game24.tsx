@@ -150,7 +150,7 @@ export function Game24() {
     <Section variant="transparent" padding={0} paddingInline={6}>
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
-          <Heading level={1} type="display-2" justify="center">
+          <Heading level={1} type="display-2" justify="center" className="kuibu-game-title">
             {t({zh: '24 点', en: 'Make 24'})}
           </Heading>
           <Text type="body" color="secondary" justify="center" textWrap="balance">

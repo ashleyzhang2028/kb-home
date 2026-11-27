@@ -69,7 +69,7 @@ export function ProfilePage() {
           {t({zh: '我的资料', en: 'My profile'})}
         </Heading>
 
-        <Card variant="muted" maxWidth={520}>
+        <Card maxWidth={520}>
           <VStack gap={4}>
             <HStack gap={3} vAlign="center">
               <Avatar
@@ -134,7 +134,7 @@ export function ProfilePage() {
           </VStack>
         </Card>
 
-        <Card variant="muted" maxWidth={520}>
+        <Card maxWidth={520}>
           <VStack gap={2} align="start">
             <Text type="body" color="primary">
               {t({zh: '云端同步的游戏进度', en: 'Cloud-synced game progress'})}

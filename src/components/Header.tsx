@@ -96,6 +96,7 @@ export function Header({
           <Button
             size="sm"
             variant="ghost"
+            className="kuibu-lang-toggle"
             label={`${t(
               lang === 'zh'
                 ? {zh: '切换到英文', en: 'Switch to English'}
@@ -141,27 +142,6 @@ export function Header({
             }
             onClick={() => onModeChange(isDark ? 'light' : 'dark')}
           />
-          <HStack className="kuibu-nav-mobile" vAlign="center">
-            <DropdownMenu
-              presentation="popover"
-              placement="below"
-              alignment="end"
-              menuWidth={220}
-              hasChevron={false}
-              button={{
-                label: t({zh: '打开导航菜单', en: 'Open navigation menu'}),
-                variant: 'ghost',
-                size: 'sm',
-                isIconOnly: true,
-                icon: <Icon icon={Bars3Icon} size="sm" color="inherit" />,
-              }}
-              items={navItems.map((item) => ({
-                id: item.href,
-                label: t(item.label),
-                href: item.href,
-              }))}
-            />
-          </HStack>
           {cloudEnabled && authReady ? (
             session ? (
               <DropdownMenu
@@ -204,7 +184,8 @@ export function Header({
                 size="sm"
                 variant="ghost"
                 isIconOnly
-                icon={<Icon icon={UserCircleIcon} size="sm" color="inherit" />}
+                className="kuibu-icon-lg"
+                icon={<Icon icon={UserCircleIcon} size="md" color="inherit" />}
                 label={t({zh: '登录 / 注册', en: 'Sign in'})}
                 onClick={() => {
                   history.pushState({}, '', '/login');
@@ -213,6 +194,27 @@ export function Header({
               />
             )
           ) : null}
+          <HStack className="kuibu-nav-mobile" vAlign="center">
+            <DropdownMenu
+              presentation="popover"
+              placement="below"
+              alignment="end"
+              menuWidth={220}
+              hasChevron={false}
+              button={{
+                label: t({zh: '打开导航菜单', en: 'Open navigation menu'}),
+                variant: 'ghost',
+                size: 'sm',
+                isIconOnly: true,
+                icon: <Icon icon={Bars3Icon} size="md" color="inherit" />,
+              }}
+              items={navItems.map((item) => ({
+                id: item.href,
+                label: t(item.label),
+                href: item.href,
+              }))}
+            />
+          </HStack>
         </HStack>
       }
     />

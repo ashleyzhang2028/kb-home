@@ -72,7 +72,13 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <VStack gap={5} hAlign="center" paddingBlock={6}>
+    <VStack
+      gap={5}
+      hAlign="center"
+      paddingBlock={6}
+      className="kuibu-auth-page"
+      style={{justifyContent: 'center'}}
+    >
       <Heading level={1} type="display-2" justify="center">
         {t({zh: '设置新密码', en: 'Set a new password'})}
       </Heading>
@@ -95,7 +101,7 @@ export function ResetPasswordPage() {
           />
         </>
       ) : (
-        <Card variant="muted" maxWidth={420}>
+        <Card maxWidth={420}>
           <VStack gap={4}>
             {error ? <Badge variant="error" label={error} role="status" /> : null}
             <TextInput

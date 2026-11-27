@@ -321,6 +321,7 @@ export function TakuzuBattle() {
                 size="sm"
                 variant="secondary"
                 isIconOnly
+                className="kuibu-btn-idle"
                 isDisabled={!history.length}
                 icon={<Icon icon={ArrowUturnLeftIcon} size="sm" color="inherit" />}
                 label={t({zh: '撤销一步', en: 'Undo'})}
@@ -330,6 +331,7 @@ export function TakuzuBattle() {
                 size="sm"
                 variant="secondary"
                 isIconOnly
+                className="kuibu-btn-idle"
                 isDisabled={!redoStack.length}
                 icon={<Icon icon={ArrowUturnRightIcon} size="sm" color="inherit" />}
                 label={t({zh: '重做一步', en: 'Redo'})}
@@ -339,7 +341,7 @@ export function TakuzuBattle() {
                 size="sm"
                 variant="ghost"
                 icon={<Icon icon={ArrowPathIcon} size="sm" color="inherit" />}
-                label={t({zh: '换一题', en: 'New puzzle'})}
+                label={t({zh: '换题', en: 'New puzzle'})}
                 onClick={newPuzzle}
               />
               <Button

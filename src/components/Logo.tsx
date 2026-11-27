@@ -87,6 +87,7 @@ export function KuibuLogo({height = 34}: {height?: number}) {
         <Text
           type="body"
           color="primary"
+          className="kuibu-logo-text"
           style={{
             fontSize: Math.round(height * 0.62),
             fontWeight: 800,

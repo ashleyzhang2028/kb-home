@@ -2,16 +2,9 @@
  * Takuzu (Binary / Binairo) board: Excel-like labeled grid, responsive cell sizing,
  * row shine and confetti for the win celebration.
  */
-/* Page title: display-2 stepped down two sizes on the type scale (4xl → 2xl),
-   and one more step down on phones so the long title fits. */
+/* Page title: display-2 stepped down to xl on every viewport. */
 .kuibu-tk-title {
-  font-size: var(--font-size-2xl);
-}
-
-@media (max-width: 767px) {
-  .kuibu-tk-title {
-    font-size: var(--font-size-xl);
-  }
+  font-size: var(--font-size-xl);
 }
 
 .kuibu-tk-board {
@@ -65,7 +58,9 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1.5px solid var(--color-border);
+  /* Accent border at a whisper — matches the undo/redo buttons' inactive
+     state (accent + opacity .1). Hover raises it to full accent. */
+  border: 1.5px solid color-mix(in srgb, var(--color-accent) 10%, transparent);
   border-radius: 7px;
   background: var(--color-background-surface);
   cursor: pointer;
@@ -77,8 +72,12 @@
     background 0.12s;
 }
 
+/* Inactive undo/redo: the accent border at a whisper (opacity .1) — the
+   shared rule lives in puzzles.css (.kuibu-btn-idle). */
+
 button.kuibu-tk-cell:hover {
   border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 6%, transparent);
   transform: translateY(-1px);
 }
 
@@ -92,9 +91,10 @@ button.kuibu-tk-cell:hover {
   font-weight: 700;
 }
 
-/* Given hint cells: locked, slightly muted. */
+/* Given hint cells: locked. A whisper of the accent — lighter than the
+   theme's accent-muted, between the 10% and 2% passes. */
 .kuibu-tk-given {
-  background: var(--color-accent-muted);
+  background: color-mix(in srgb, var(--color-accent) 5%, transparent);
   cursor: default;
   font-weight: 700;
 }

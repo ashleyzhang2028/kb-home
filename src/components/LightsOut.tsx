@@ -80,7 +80,7 @@ export function LightsOut() {
     <Section variant="transparent" padding={0} paddingInline={6}>
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
-          <Heading level={1} type="display-2" justify="center">
+          <Heading level={1} type="display-2" justify="center" className="kuibu-game-title">
             {t({zh: '点亮星星 Lights Out', en: 'Lights Out'})}
           </Heading>
           <Text type="body" color="secondary" justify="center" textWrap="balance">

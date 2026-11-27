@@ -224,7 +224,7 @@ export function KillerPlay() {
     <Section variant="transparent" padding={0} paddingInline={6}>
       <VStack ref={ref} gap={5} hAlign="center">
         <VStack {...revealProps(shown, 0)} gap={2} hAlign="center">
-          <Heading level={1} type="display-2" justify="center">
+          <Heading level={1} type="display-2" justify="center" className="kuibu-game-title">
             {t({zh: '杀手数独 Killer Sudoku', en: 'Killer Sudoku'})}
           </Heading>
         </VStack>
@@ -262,7 +262,7 @@ export function KillerPlay() {
           <Card variant="muted" width="100%" maxWidth={520}>
             <Text type="body" color="secondary">
               {t({
-                zh: '这一题没能在短时间内生成，点「换一题」再试一次。',
+                zh: '这一题没能在短时间内生成，点「换题」再试一次。',
                 en: 'This one took too long to generate — tap "New puzzle" to retry.',
               })}
             </Text>
@@ -302,11 +302,30 @@ export function KillerPlay() {
               role="group"
               aria-label={t({zh: '杀手数独棋盘', en: 'Killer Sudoku board'})}
               style={{gridTemplateColumns: `repeat(${n}, 1fr)`}}>
+              {/* Box separators: one continuous 2px line per boundary. */}
+              {Array.from({length: n / size.boxW - 1}, (_, i) => (
+                <div
+                  key={`box-v-${i}`}
+                  aria-hidden="true"
+                  className="kuibu-sd-boxline kuibu-sd-boxline-v"
+                  style={{
+                    left: `calc(${(i + 1) * size.boxW} * ((100% - ${(n - 1) * 1.5}px) / ${n} + 1.5px) - 1.5px)`,
+                  }}
+                />
+              ))}
+              {Array.from({length: Math.ceil(n / size.boxH) - 1}, (_, i) => (
+                <div
+                  key={`box-h-${i}`}
+                  aria-hidden="true"
+                  className="kuibu-sd-boxline kuibu-sd-boxline-h"
+                  style={{
+                    top: `calc(${(i + 1) * size.boxH} * ((100% - ${(n - 1) * 1.5}px) / ${n} + 1.5px) - 1.5px)`,
+                  }}
+                />
+              ))}
               {board.map((row, r) =>
                 row.map((v, c) => {
                   const isSel = selected?.r === r && selected?.c === c;
-                  const boxBottom = (r + 1) % size.boxH === 0 && r + 1 < n;
-                  const boxRight = (c + 1) % size.boxW === 0 && c + 1 < n;
                   const sum = sumAt[`${r}-${c}`];
                   return (
                     <button
@@ -320,8 +339,6 @@ export function KillerPlay() {
                         cageEdge(r, c, 1, 0) ? 'kuibu-sd-cage-bottom' : ''
                       } ${cageEdge(r, c, 0, -1) ? 'kuibu-sd-cage-left' : ''} ${
                         cageEdge(r, c, 0, 1) ? 'kuibu-sd-cage-right' : ''
-                      } ${boxRight ? 'kuibu-sd-box-r' : ''} ${
-                        boxBottom ? 'kuibu-sd-box-b' : ''
                       }`}
                       style={
                         celebrating
@@ -354,6 +371,7 @@ export function KillerPlay() {
                   key={v}
                   size="sm"
                   variant="secondary"
+                  className="kuibu-btn-idle"
                   label={String(v)}
                   isDisabled={celebrating || !selected}
                   onClick={() => {
@@ -365,6 +383,7 @@ export function KillerPlay() {
                 size="sm"
                 variant="ghost"
                 isIconOnly
+                className="kuibu-btn-idle"
                 isDisabled={celebrating || !selected}
                 icon={<Icon icon={BackspaceIcon} size="sm" color="inherit" />}
                 label={t({zh: '擦掉这个数字', en: 'Erase this number'})}
@@ -379,6 +398,7 @@ export function KillerPlay() {
                 size="sm"
                 variant="secondary"
                 isIconOnly
+                className="kuibu-btn-idle"
                 isDisabled={!history.length}
                 icon={<Icon icon={ArrowUturnLeftIcon} size="sm" color="inherit" />}
                 label={t({zh: '撤销一步', en: 'Undo'})}
@@ -388,6 +408,7 @@ export function KillerPlay() {
                 size="sm"
                 variant="secondary"
                 isIconOnly
+                className="kuibu-btn-idle"
                 isDisabled={!redoStack.length}
                 icon={<Icon icon={ArrowUturnRightIcon} size="sm" color="inherit" />}
                 label={t({zh: '重做一步', en: 'Redo'})}
@@ -397,7 +418,7 @@ export function KillerPlay() {
                 size="sm"
                 variant="ghost"
                 icon={<Icon icon={ArrowPathIcon} size="sm" color="inherit" />}
-                label={t({zh: '换一题', en: 'New puzzle'})}
+                label={t({zh: '换题', en: 'New puzzle'})}
                 onClick={newPuzzle}
               />
               <Button
