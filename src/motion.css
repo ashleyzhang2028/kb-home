@@ -5,6 +5,16 @@
  */
 
 /*
+ * Kuibu brand motion identity — motion-design skill, Playful archetype.
+ * Signature easing : cubic-bezier(0.33, 1, 0.68, 1) (decelerate, ~80% of moves)
+ *                    + built-in overshoot for pops (see kuibu-pop-in).
+ * Duration palette : quick 150ms / standard 300ms / slow 700ms (reveal).
+ * Entrance pattern : rise from below + fade (kuibu-rise-in), staggers ≤80ms.
+ * Exits are instant or ≤200ms — entrances outlive exits (30-50%).
+ * All spatial motion uses easing; linear is reserved for spinners/confetti.
+ */
+
+/*
  * Motion Prompt #074 "Fade-in on scroll" — after firing (element top passes
  * the 85% viewport line), rise 28 px and fade in over 0.7 s, cubic ease-out.
  * Elements reset when they leave the view and replay on re-entry.
@@ -63,14 +73,22 @@
  */
 .kuibu-lift {
   transition:
-    transform 0.3s cubic-bezier(0.33, 1, 0.68, 1),
-    box-shadow 0.3s cubic-bezier(0.33, 1, 0.68, 1);
+    transform 0.15s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 0.2s cubic-bezier(0.33, 1, 0.68, 1);
   box-shadow: 0 2px 6px rgba(28, 35, 51, 0.08);
 }
 
 .kuibu-lift:hover {
   transform: translateY(-10px);
   box-shadow: 0 12px 22px rgba(28, 35, 51, 0.22);
+}
+
+/* Hover exit is allowed to be a touch slower than the enter — that reads
+   as polished rather than snatched away. */
+.kuibu-lift:not(:hover) {
+  transition:
+    transform 0.2s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 0.25s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 /*
@@ -127,16 +145,16 @@
     transform: translateX(0);
   }
   20% {
-    transform: translateX(-5px);
+    transform: translateX(-8px);
   }
   40% {
-    transform: translateX(5px);
+    transform: translateX(8px);
   }
   60% {
-    transform: translateX(-3px);
+    transform: translateX(-5px);
   }
   80% {
-    transform: translateX(3px);
+    transform: translateX(5px);
   }
 }
 
@@ -342,7 +360,7 @@
 }
 
 .kuibu-logo:hover .kuibu-logo-star {
-  animation: kuibu-logo-spin 0.45s cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation: kuibu-logo-spin 0.35s cubic-bezier(0.33, 1, 0.68, 1) both;
 }
 
 @keyframes kuibu-logo-spin {

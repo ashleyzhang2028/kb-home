@@ -31,7 +31,7 @@ const ROUTES = [
     path: '/math',
     zh: {
       title: '数学乐园',
-      description: '口算冲关、⭕️❌大战（Takuzu / Binary 逻辑谜题）等数学小游戏，按难度递进，适合小学生，免费在线玩。',
+      description: '口算冲关、⭕️❌大战（Takuzu / Binary 逻辑谜题）等数学小游戏，按难度递进，适合中小学生，免费在线玩。',
       h1: '数学乐园',
       body: '第一个游戏已经开门：口算冲关（60 秒冲刺）与 Takuzu (Binary / Binairo) 逻辑谜题，按难度递进。',
       other: 'The math playground opens with a 60-second mental-math sprint and Circle & Cross Battle — the classic Takuzu / Binary logic puzzle.',
@@ -52,7 +52,7 @@ const ROUTES = [
     path: '/math/dash',
     zh: {
       title: '口算冲关',
-      description: '加减乘混合口算小游戏：五个难度级别、60 秒冲刺、连对纪录，免费在线玩，适合小学生。',
+      description: '加减乘混合口算小游戏：五个难度级别、60 秒冲刺、连对纪录，免费在线玩，适合中小学生。',
       h1: '口算冲关',
       body: '60 秒口算冲刺：加减乘混合出题，五个难度级别，连对计数，纪录保存在本地。',
       other: 'A 60-second mental-math sprint: mixed addition, subtraction and multiplication, five difficulty levels, streak records saved locally.',
@@ -72,7 +72,7 @@ const ROUTES = [
       title: '⭕️❌大战 — Takuzu / Binary 逻辑谜题',
       description: '⭕️❌大战（Takuzu / Binary 谜题）是经典逻辑填格游戏：每行每列 ⭕ 与 ❌ 成对出现、不许三连、行列互不重复。多种棋盘尺寸与难度级别，免费在线玩。',
       h1: '⭕️❌大战',
-      body: '经典 Takuzu / Binary 谜题：每行每列 ⭕ 与 ❌ 成对出现、不许三连、行列互不重复。多种棋盘尺寸与难度，适合小学生锻炼逻辑。',
+      body: '经典 Takuzu / Binary 谜题：每行每列 ⭕ 与 ❌ 成对出现、不许三连、行列互不重复。多种棋盘尺寸与难度，适合中小学生锻炼逻辑。',
       other: 'The classic Takuzu / Binary logic puzzle: pairs of ⭕ and ❌ in every row and column, no triads, no duplicate lines. Multiple board sizes and difficulty levels.',
     },
     en: {
@@ -88,7 +88,7 @@ const ROUTES = [
     path: '/math/sudoku',
     zh: {
       title: '数独 Sudoku',
-      description: '在线数独游戏：4×4、6×6、9×9 三种棋盘，入门到大师三个难度，唯一解保证，免费在线玩，适合小学生逻辑启蒙。',
+      description: '在线数独游戏：4×4、6×6、9×9 三种棋盘，入门到大师三个难度，唯一解保证，免费在线玩，适合中小学生逻辑启蒙。',
       h1: '数独',
       body: '经典数独：每行、每列、每宫数字 1 到 n 各出现一次。4×4、6×6、9×9 三种棋盘，三个难度级别。',
       other: 'Classic Sudoku: digits appear once in every row, column and box. Three board sizes and three difficulty levels.',
@@ -124,7 +124,7 @@ const ROUTES = [
     path: '/math/24',
     zh: {
       title: '24 点 — 算术扑克小游戏',
-      description: '24 点小游戏：用加减乘除把四个数字算成 24，经典口算心算训练，免费在线玩，适合小学生。',
+      description: '24 点小游戏：用加减乘除把四个数字算成 24，经典口算心算训练，免费在线玩，适合中小学生。',
       h1: '24 点',
       body: '24 点：用加减乘除把四个数字算成 24。先点一个数再点运算符号，一步一步合并。',
       other: 'The classic 24 game: combine four numbers with + − × ÷ to make 24, step by step.',
@@ -160,17 +160,17 @@ const ROUTES = [
     path: '/chinese',
     zh: {
       title: '语文',
-      description: '跬步语文学习页：古诗词朗读、拼音识字与阅读理解练习，为小学生设计，中英双语，免费使用。',
+      description: '跬步语文学习页：古诗词朗读、拼音识字与阅读理解练习，为中小学生设计，中英双语，免费使用。',
       h1: '语文',
-      body: '跬步诗词、拼音识字与阅读理解，为小学生设计的语文学习页面。',
-      other: 'Kuibu poetry, pinyin literacy and reading comprehension for primary-school kids.',
+      body: '跬步诗词、拼音识字与阅读理解，为中小学生设计的语文学习页面。',
+      other: 'Kuibu poetry, pinyin literacy and reading comprehension for primary and middle school kids.',
     },
     en: {
       title: 'Chinese',
-      description: 'Kuibu Chinese-language page: poem read-alouds, pinyin literacy and reading practice for primary school kids. Bilingual, free, no sign-up.',
+      description: 'Kuibu Chinese-language page: poem read-alouds, pinyin literacy and reading practice for primary and middle school kids. Bilingual, free, no sign-up.',
       h1: 'Chinese',
-      body: 'Kuibu poetry, pinyin literacy and reading comprehension for primary-school kids.',
-      other: '跬步诗词、拼音识字与阅读理解，为小学生设计的语文学习页面。',
+      body: 'Kuibu poetry, pinyin literacy and reading comprehension for primary and middle school kids.',
+      other: '跬步诗词、拼音识字与阅读理解，为中小学生设计的语文学习页面。',
     },
     links: [],
   },

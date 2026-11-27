@@ -278,7 +278,7 @@ export function TakuzuBattle() {
                   style={{
                     gridTemplateColumns: `var(--tk-label-w) repeat(${size.cols}, 1fr)`,
                     ...(celebrating
-                      ? ({animationDelay: `${r * 0.12}s`} as CSSProperties)
+                      ? ({animationDelay: `${r * Math.round(400 / board.length)}ms`} as CSSProperties)
                       : {}),
                   }}>
                   <span className="kuibu-tk-label">{r + 1}</span>

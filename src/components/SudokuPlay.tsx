@@ -269,7 +269,7 @@ export function SudokuPlay() {
                     } ${boxBottom ? 'kuibu-sd-box-b' : ''}`}
                     style={
                       celebrating
-                        ? ({'--shine-i': r * n + c} as CSSProperties)
+                        ? ({'--shine-i': r * n + c, '--shine-step': `${Math.max(4, Math.round(500 / (n * n)))}ms`} as CSSProperties)
                         : undefined
                     }
                     aria-label={`R${r + 1}C${c + 1} ${

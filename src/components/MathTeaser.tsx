@@ -40,7 +40,7 @@ type Question = {text: string; answer: number; options: number[]};
 type Feedback = {kind: 'success' | 'error'; message: Bi} | null;
 type Mode = 'practice' | 'sprint';
 
-/** Progressive levels, matching the primary-school arithmetic ladder. */
+/** Progressive levels, matching the primary-and-middle-school arithmetic ladder. */
 const LEVELS: {level: number; label: Bi}[] = [
   {level: 1, label: {zh: '10以内加减', en: '± within 10'}},
   {level: 2, label: {zh: '20以内·不进位', en: '±20, no carry'}},

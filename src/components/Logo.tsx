@@ -70,10 +70,11 @@ export function KuibuLogo({height = 34}: {height?: number}) {
               />
             </g>
           </g>
-          {/* Sparkles — drawn at final coordinates, upper right of the star */}
+          {/* Sparkles — three rays radiating at the star's right:
+              upper-right (↗), right (→), lower-right (↘) */}
           <g className="kuibu-logo-sparkle">
             <path
-              d="M352 -62 L343 -70 M348 -30 L362 -34 M341 -8 L352 -1"
+              d="M346 -25 L358 -33 M344 3 L360 3 M346 31 L356 43"
               fill="none"
               stroke="#FFB83F"
               strokeWidth={8}

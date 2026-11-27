@@ -72,8 +72,8 @@ export function Hero({scheme}: {scheme: 'light' | 'dark'}) {
             textWrap="balance"
             {...revealProps(shown, 0.55)}>
             {t({
-              zh: '跬步，是为小学生打造的语文、数学、英语、科学和 AI 学习乐园。',
-              en: 'Kuibu is a playful learning home for Chinese, Math, English, Science and AI — made for primary school kids.',
+              zh: '跬步，是为中小学生打造的语文、数学、英语、科学和 AI 学习乐园。',
+              en: 'Kuibu is a playful learning home for Chinese, Math, English, Science and AI — made for primary and middle school kids.',
             })}
           </Text>
           <HStack gap={3} wrap="wrap" {...revealProps(shown, 0.75)} hAlign="center">

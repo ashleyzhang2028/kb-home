@@ -151,7 +151,7 @@ function SeoSync({route}: {route: Route}) {
       math: {
         title: {zh: '数学乐园', en: 'Math Playground'},
         description: {
-          zh: '口算冲关、Takuzu (Binary / Binairo) 等数学小游戏，按难度递进，适合小学生。',
+          zh: '口算冲关、Takuzu (Binary / Binairo) 等数学小游戏，按难度递进，适合中小学生。',
           en: 'Mental-math sprints and Takuzu logic puzzles that level up with your kid.',
         },
       },
@@ -172,7 +172,7 @@ function SeoSync({route}: {route: Route}) {
       sudoku: {
         title: {zh: '数独 Sudoku', en: 'Sudoku'},
         description: {
-          zh: '在线数独游戏：4×4、6×6、9×9 三种棋盘，入门到大师三个难度，唯一解保证，免费在线玩，适合小学生逻辑启蒙。',
+          zh: '在线数独游戏：4×4、6×6、9×9 三种棋盘，入门到大师三个难度，唯一解保证，免费在线玩，适合中小学生逻辑启蒙。',
           en: 'Free online Sudoku with 4×4, 6×6 and 9×9 boards and three difficulty levels. Every puzzle has a unique solution — perfect logic practice for kids.',
         },
       },
@@ -186,7 +186,7 @@ function SeoSync({route}: {route: Route}) {
       game24: {
         title: {zh: '24 点 — 算术扑克小游戏', en: 'Make 24 — Arithmetic Card Game'},
         description: {
-          zh: '24 点小游戏：用加减乘除把四个数字算成 24，经典口算心算训练，免费在线玩，适合小学生。',
+          zh: '24 点小游戏：用加减乘除把四个数字算成 24，经典口算心算训练，免费在线玩，适合中小学生。',
           en: 'The classic 24 game: combine four numbers with + − × ÷ to make 24. Great mental-math practice for kids, free to play.',
         },
       },
@@ -200,8 +200,8 @@ function SeoSync({route}: {route: Route}) {
       chinese: {
         title: {zh: '语文', en: 'Chinese'},
         description: {
-          zh: '跬步语文学习页：古诗词朗读、拼音识字与阅读理解练习，为小学生设计。',
-          en: 'Kuibu Chinese-language page: poem read-alouds, pinyin literacy and reading practice for primary school kids.',
+          zh: '跬步语文学习页：古诗词朗读、拼音识字与阅读理解练习，为中小学生设计。',
+          en: 'Kuibu Chinese-language page: poem read-alouds, pinyin literacy and reading practice for primary and middle school kids.',
         },
       },
       coding: {
@@ -255,8 +255,8 @@ function SeoSync({route}: {route: Route}) {
         : {
             title: t({zh: '每天进步一点点', en: 'Little steps, big journeys'}),
             description: t({
-              zh: '专为小学生打造的语文、数学、英语、科学和 AI 学习乐园：口算冲关、Takuzu (Binary / Binairo) 等趣味小游戏，中英双语，无需登录。',
-              en: 'A playful learning home for primary-school kids: math sprints, Takuzu puzzles and more. Bilingual, no sign-up.',
+              zh: '专为中小学生打造的语文、数学、英语、科学和 AI 学习乐园：口算冲关、Takuzu (Binary / Binairo) 等趣味小游戏，中英双语，无需登录。',
+              en: 'A playful learning home for primary and middle school kids: math sprints, Takuzu puzzles and more. Bilingual, no sign-up.',
             }),
           },
       lang,
