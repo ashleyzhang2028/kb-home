@@ -10,9 +10,13 @@ import {
   ArrowPathIcon,
   ArrowUturnLeftIcon,
   CheckCircleIcon,
+  LightBulbIcon,
+  QuestionMarkCircleIcon,
 } from '@heroicons/react/24/outline';
 import {
+  OPS,
   drawRound,
+  hintStep,
   isTwentyFour,
   merge,
   type Fraction,
@@ -32,8 +36,6 @@ type Step = {
   snapshot: Working[];
 };
 
-const OPS: Op[] = ['+', '−', '×', '÷'];
-
 function fmt(f: Fraction): string {
   if (f.den === 1) return String(f.num);
   return `${f.num}/${f.den}`;
@@ -52,6 +54,7 @@ export function Game24() {
   const [won, setWon] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [solved, setSolved] = useState<number>(() => readNumber('kuibu.g24.solved') ?? 0);
+  const [showRules, setShowRules] = useState(false);
   const workingRef = useRef<Working[]>(working);
 
   function newRound() {
@@ -100,10 +103,11 @@ export function Game24() {
     playClick();
   }
 
-  function applyOp(op: Op) {
-    if (first === null || second === null || won) return;
-    const a = workingRef.current[first];
-    const b = workingRef.current[second];
+  function commitMerge(i: number, j: number, op: Op) {
+    if (won) return;
+    const a = workingRef.current[i];
+    const b = workingRef.current[j];
+    if (!a || !b) return;
     const {value, ok} = merge(a.value, op, b.value);
     if (!ok) {
       setError(t({zh: '不能除以 0。', en: 'Cannot divide by 0.'}));
@@ -113,8 +117,8 @@ export function Game24() {
     const label = `${a.label} ${op} ${b.label}`;
     const snapshot = workingRef.current.map((w) => ({...w}));
     const next = workingRef.current
-      .map((w, i) => (i === first ? {value, label} : w))
-      .filter((_, i) => i !== second);
+      .map((w, k) => (k === i ? {value, label} : w))
+      .filter((_, k) => k !== j);
     workingRef.current = next;
     setWorking(next);
     setSteps((s) => [...s, {expr: `${label} = ${fmt(value)}`, snapshot}]);
@@ -130,6 +134,28 @@ export function Game24() {
     } else {
       playCorrect();
     }
+  }
+
+  function applyOp(op: Op) {
+    if (first === null || second === null) return;
+    commitMerge(first, second, op);
+  }
+
+  /** Play one correct merge from the current working list. */
+  function hint() {
+    if (won) return;
+    const step = hintStep(workingRef.current.map((w) => w.value));
+    if (!step) {
+      setError(
+        t({
+          zh: '这条路走不通了，撤销几步再试试。',
+          en: 'This path is stuck — undo a few steps and try again.',
+        }),
+      );
+      playWrong();
+      return;
+    }
+    commitMerge(step.i, step.j, step.op);
   }
 
   function undo() {
@@ -255,6 +281,35 @@ export function Game24() {
                 label={t({zh: '换一组', en: 'New numbers'})}
                 onClick={newRound}
               />
+              <Button
+                size="sm"
+                variant="secondary"
+                isIconOnly
+                className="kuibu-btn-idle"
+                isDisabled={won}
+                icon={<Icon icon={LightBulbIcon} size="sm" color="inherit" />}
+                label={t({zh: '提示一步', en: 'Hint one step'})}
+                onClick={hint}
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                isIconOnly
+                icon={
+                  <Icon
+                    icon={QuestionMarkCircleIcon}
+                    size="sm"
+                    color="inherit"
+                  />
+                }
+                label={
+                  showRules
+                    ? t({zh: '隐藏玩法', en: 'Hide how to play'})
+                    : t({zh: '查看玩法', en: 'Show how to play'})
+                }
+                aria-expanded={showRules}
+                onClick={() => setShowRules((v) => !v)}
+              />
               {won ? (
                 <Button
                   variant="primary"
@@ -275,22 +330,24 @@ export function Game24() {
           </VStack>
         </Card>
 
-        <Card variant="muted" width="100%" maxWidth={520} {...revealProps(shown, 0.25)}>
-          <VStack gap={1.5} align="start">
-            <Text type="body" color="secondary">
-              {t({zh: '玩法', en: 'How to play'})}
-            </Text>
-            <Text type="body" color="secondary">
-              1. {t({zh: '点选两个数字，再点一个运算符号，两数合并成结果。', en: 'Tap two numbers, then an operation — they merge into the result.'})}
-            </Text>
-            <Text type="body" color="secondary">
-              2. {t({zh: '重复直到只剩一个数。正好是 24 就赢！', en: 'Repeat until one number remains. Exactly 24 wins!'})}
-            </Text>
-            <Text type="body" color="secondary">
-              3. {t({zh: '中间出现分数也没关系，结果可以再继续算。', en: 'Fractions along the way are fine — keep calculating.'})}
-            </Text>
-          </VStack>
-        </Card>
+        {showRules ? (
+          <Card className="kuibu-rules kuibu-pop" width="100%" maxWidth={520}>
+            <VStack gap={1.5} align="start">
+              <Text type="body" color="secondary">
+                {t({zh: '玩法', en: 'How to play'})}
+              </Text>
+              <Text type="body" color="secondary">
+                1. {t({zh: '点选两个数字，再点一个运算符号，两数合并成结果。', en: 'Tap two numbers, then an operation — they merge into the result.'})}
+              </Text>
+              <Text type="body" color="secondary">
+                2. {t({zh: '重复直到只剩一个数。正好是 24 就赢！', en: 'Repeat until one number remains. Exactly 24 wins!'})}
+              </Text>
+              <Text type="body" color="secondary">
+                3. {t({zh: '中间出现分数也没关系，结果可以再继续算。', en: 'Fractions along the way are fine — keep calculating.'})}
+              </Text>
+            </VStack>
+          </Card>
+        ) : null}
       </VStack>
       {won ? <Celebration /> : null}
     </Section>

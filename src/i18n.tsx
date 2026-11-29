@@ -19,7 +19,7 @@ export type Lang = 'zh' | 'en';
  */
 export const LANGUAGES: {id: Lang; label: string; flag: string; prefix: string}[] = [
   {id: 'zh', label: '中文', flag: 'cn', prefix: ''},
-  {id: 'en', label: 'EN', flag: 'us', prefix: '/en'},
+  {id: 'en', label: 'English', flag: 'us', prefix: '/en'},
 ];
 
 /** Prefixes that map a pathname to a language (longest first). */

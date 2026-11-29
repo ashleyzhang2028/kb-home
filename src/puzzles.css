@@ -10,6 +10,12 @@
   opacity: 0.1 !important;
 }
 
+/* Collapsible rules panel: the given-cell tint (accent at 5%) instead of
+   the theme's ochre "muted" surface. */
+.kuibu-rules {
+  background: color-mix(in srgb, var(--color-accent) 5%, transparent);
+}
+
 /* --- Sudoku / Killer board --- */
 
 /* Puzzle game pages (Sudoku, Killer, 24, Lights Out): page titles step down
@@ -66,9 +72,12 @@
   font-weight: 800;
 }
 
+/* Hover cue and selection ring: 1px — half the previous 2px weight, so the
+   highlight reads as a hairline instead of a heavy frame. */
+.kuibu-sd-cell:hover,
 .kuibu-sd-cell.kuibu-sd-selected {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
+  outline: 1px solid var(--color-accent);
+  outline-offset: -1px;
 }
 
 /* Same-number highlight helps kids scan the board. */
@@ -98,6 +107,12 @@
   left: 0;
   right: 0;
   height: var(--kuibu-sd-line);
+}
+
+/* Hinted cell: a hairline accent ring, so a revealed digit reads as a
+   hint without changing the cell's fill. */
+.kuibu-sd-cell[data-hinted='true'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-accent) 55%, transparent);
 }
 
 /* Failed check: magenta wash + ring, same language as the Takuzu board. */
@@ -198,6 +213,13 @@
   background: var(--color-icon-yellow);
   border-color: var(--color-border-yellow);
   box-shadow: 0 0 12px 2px var(--color-background-yellow);
+}
+
+/* Hinted cell: the ring sits outside the cell, so it reads even when the
+   cell is already lit. */
+.kuibu-ls-cell[data-hinted='true'] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* --- 24 game --- */

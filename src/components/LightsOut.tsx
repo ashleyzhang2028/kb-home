@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {VStack, HStack} from '@astryxdesign/core/Layout';
 import {Text, Heading} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
@@ -13,14 +13,15 @@ import {
 import {
   ArrowPathIcon,
   CheckCircleIcon,
+  LightBulbIcon,
+  QuestionMarkCircleIcon,
 } from '@heroicons/react/24/outline';
 import {
   LIGHTS_SIZES,
-  generateBoard,
+  generatePuzzle,
   isSolved,
   lightsOn,
   tap,
-  type LightsBoard,
 } from '../data/lightsout';
 import {useI18n} from '../i18n';
 import {useReveal, revealProps} from '../useReveal';
@@ -36,19 +37,24 @@ export function LightsOut() {
     const saved = readNumber('kuibu.lights.size') ?? 0;
     return Math.max(0, Math.min(saved, LIGHTS_SIZES.length - 1));
   });
-  const [board, setBoard] = useState<LightsBoard>(() =>
-    generateBoard(LIGHTS_SIZES[0]),
-  );
+  const [game, setGame] = useState(() => generatePuzzle(LIGHTS_SIZES[0]));
   const [taps, setTaps] = useState(0);
   const [won, setWon] = useState(false);
+  const [showRules, setShowRules] = useState(false);
+  const [hinted, setHinted] = useState<string | null>(null);
+  // Parity of the player's taps, so a hint can name a tap that still helps.
+  const tapLog = useRef<Map<string, number>>(new Map());
 
   const size = LIGHTS_SIZES[sizeIdx];
   const n = size.n;
+  const board = game.board;
 
   function newPuzzle() {
-    setBoard(generateBoard(size));
+    setGame(generatePuzzle(size));
     setTaps(0);
     setWon(false);
+    setHinted(null);
+    tapLog.current.clear();
   }
 
   useEffect(() => {
@@ -62,16 +68,37 @@ export function LightsOut() {
     return () => stopTrackBgm();
   }, []);
 
-  function click(r: number, c: number) {
+  function click(r: number, c: number, fromHint = false) {
     if (won) return;
-    const next = tap(board, r, c);
-    setBoard(next);
+    const next = tap(game.board, r, c);
+    setGame({...game, board: next});
     setTaps((x) => x + 1);
+    const key = `${r}-${c}`;
+    tapLog.current.set(key, (tapLog.current.get(key) ?? 0) + 1);
+    setHinted(fromHint ? key : null);
     playClick();
     if (isSolved(next)) {
       setWon(true);
       playWin();
     }
+  }
+
+  /** Press one cell that still belongs to the puzzle's solution. */
+  function hint() {
+    if (won) return;
+    const counts = new Map<string, number>();
+    for (const t of game.seed) {
+      const key = `${t.r}-${t.c}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    for (const [key, count] of tapLog.current) {
+      counts.set(key, (counts.get(key) ?? 0) + count);
+    }
+    const required = [...counts.entries()].filter(([, count]) => count % 2 === 1);
+    if (!required.length) return;
+    const [key] = required[Math.floor(Math.random() * required.length)];
+    const [r, c] = key.split('-').map(Number);
+    click(r, c, true);
   }
 
   const on = lightsOn(board);
@@ -122,6 +149,7 @@ export function LightsOut() {
                 <button
                   key={`${r}-${c}`}
                   type="button"
+                  data-hinted={hinted === r + '-' + c || undefined}
                   className={`kuibu-ls-cell ${v ? 'kuibu-ls-on' : ''}`}
                   aria-label={`R${r + 1}C${c + 1} ${
                     v
@@ -148,6 +176,31 @@ export function LightsOut() {
               label={t({zh: '换一局', en: 'New game'})}
               onClick={newPuzzle}
             />
+            <Button
+              size="sm"
+              variant="secondary"
+              isIconOnly
+              className="kuibu-btn-idle"
+              isDisabled={won}
+              icon={<Icon icon={LightBulbIcon} size="sm" color="inherit" />}
+              label={t({zh: '提示一步', en: 'Hint one step'})}
+              onClick={hint}
+            />
+            <Button
+              size="sm"
+              variant="ghost"
+              isIconOnly
+              icon={
+                <Icon icon={QuestionMarkCircleIcon} size="sm" color="inherit" />
+              }
+              label={
+                showRules
+                  ? t({zh: '隐藏提示', en: 'Hide tips'})
+                  : t({zh: '查看提示', en: 'Show tips'})
+              }
+              aria-expanded={showRules}
+              onClick={() => setShowRules((v) => !v)}
+            />
             {won ? (
               <Button
                 variant="primary"
@@ -158,19 +211,21 @@ export function LightsOut() {
           </HStack>
         </VStack>
 
-        <Card variant="muted" width="100%" maxWidth={520} {...revealProps(shown, 0.25)}>
-          <VStack gap={1.5} align="start">
-            <Text type="body" color="secondary">
-              {t({zh: '小提示', en: 'Tips'})}
-            </Text>
-            <Text type="body" color="secondary">
-              1. {t({zh: '每一盏灯只受它自己和相邻四格的影响。', en: 'Each light is affected only by itself and its four neighbours.'})}
-            </Text>
-            <Text type="body" color="secondary">
-              2. {t({zh: '点过的格子可以再点回去 —— 想想哪种顺序能全灭。', en: 'Taps cancel out — think about the order that turns everything off.'})}
-            </Text>
-          </VStack>
-        </Card>
+        {showRules ? (
+          <Card className="kuibu-rules kuibu-pop" width="100%" maxWidth={520}>
+            <VStack gap={1.5} align="start">
+              <Text type="body" color="secondary">
+                {t({zh: '小提示', en: 'Tips'})}
+              </Text>
+              <Text type="body" color="secondary">
+                1. {t({zh: '每一盏灯只受它自己和相邻四格的影响。', en: 'Each light is affected only by itself and its four neighbours.'})}
+              </Text>
+              <Text type="body" color="secondary">
+                2. {t({zh: '点过的格子可以再点回去 —— 想想哪种顺序能全灭。', en: 'Taps cancel out — think about the order that turns everything off.'})}
+              </Text>
+            </VStack>
+          </Card>
+        ) : null}
       </VStack>
       {won ? <Celebration /> : null}
     </Section>

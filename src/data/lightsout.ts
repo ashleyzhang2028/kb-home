@@ -48,20 +48,27 @@ export function lightsOn(board: LightsBoard): number {
   return board.reduce((s, row) => s + row.filter(Boolean).length, 0);
 }
 
+export type LightsPuzzle = {
+  board: LightsBoard;
+  /** The taps that seeded the puzzle (a solution is to press them again). */
+  seed: {r: number; c: number}[];
+};
+
 /** Generate a solvable puzzle: seed taps from the solved (all-off) board. */
-export function generateBoard(size: LightsSize): LightsBoard {
+export function generatePuzzle(size: LightsSize): LightsPuzzle {
   const {n, taps} = size;
   let board = emptyBoard(n);
-  for (let i = 0; i < taps; i++) {
-    const r = Math.floor(Math.random() * n);
-    const c = Math.floor(Math.random() * n);
+  const seed: {r: number; c: number}[] = [];
+  const press = (r: number, c: number) => {
+    seed.push({r, c});
     board = tap(board, r, c);
+  };
+  for (let i = 0; i < taps; i++) {
+    press(Math.floor(Math.random() * n), Math.floor(Math.random() * n));
   }
   // A tap sequence can cancel out to the solved board — nudge until not.
   while (isSolved(board)) {
-    const r = Math.floor(Math.random() * n);
-    const c = Math.floor(Math.random() * n);
-    board = tap(board, r, c);
+    press(Math.floor(Math.random() * n), Math.floor(Math.random() * n));
   }
-  return board;
+  return {board, seed};
 }

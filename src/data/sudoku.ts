@@ -35,11 +35,15 @@ export const SUDOKU_SIZES: SudokuSize[] = [
 export const SUDOKU_LEVELS: SudokuLevel[] = [
   {level: 1, label: {zh: '入门', en: 'Easy'}, givenRatio: 0.6},
   {level: 2, label: {zh: '进阶', en: 'Medium'}, givenRatio: 0.45},
-  {level: 3, label: {zh: '大师', en: 'Master'}, givenRatio: 0.3},
+  {level: 3, label: {zh: '大师', en: 'Master'}, givenRatio: 0.22},
 ];
 
-/** Minimum hint cells so every size stays uniquely solvable at any level. */
-const MIN_GIVENS: Record<number, number> = {4: 8, 6: 14, 9: 26};
+/**
+ * Minimum hint cells so every size stays uniquely solvable at any level.
+ * 9×9 can be uniquely solved from as few as 17 givens; the old 26-cell floor
+ * made Master indistinguishable from Medium, so it now aims for 17–18.
+ */
+const MIN_GIVENS: Record<number, number> = {4: 5, 6: 9, 9: 17};
 
 export type Grid = (number | null)[][];
 
@@ -63,8 +67,10 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 /**
- * Count solutions of a puzzle, stopping at `limit` (0..limit). Constraint
- * masks keep the search fast enough for 9×9 carving.
+ * Count solutions of a puzzle, stopping at `limit` (0..limit). Uses
+ * minimum-remaining-values ordering so a unique 9×9 is proved quickly and
+ * a non-unique board reaches `limit` without a node cap cutting the search
+ * short (a cap could report 1 solution for a board with many).
  */
 export function countSolutions(
   puzzle: Grid,
@@ -79,13 +85,17 @@ export function countSolutions(
   const boxesPerRow = n / boxW;
   const boxCount = boxesPerRow * Math.ceil(n / boxH);
   const boxUsed = Array<number>(boxCount).fill(0);
+  const grid: Grid = puzzle.map((row) => row.slice());
+  const empty: [number, number][] = [];
   let count = 0;
-  let nodes = 0;
 
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
       const v = puzzle[r][c];
-      if (v === null) continue;
+      if (v === null) {
+        empty.push([r, c]);
+        continue;
+      }
       const bit = 1 << (v - 1);
       const b = boxOf(r, c, boxW, boxH, boxesPerRow);
       if (rowUsed[r] & bit || colUsed[c] & bit || boxUsed[b] & bit) {
@@ -97,39 +107,50 @@ export function countSolutions(
     }
   }
 
-  function rec(r: number, c: number): void {
-    if (count >= limit || ++nodes > 300000) return;
-    if (r === n) {
+  function rec(): void {
+    if (count >= limit) return;
+    // Pick the empty cell with the fewest legal digits (MRV).
+    let bestR = -1;
+    let bestC = -1;
+    let bestMask = 0;
+    let bestCount = n + 1;
+    for (const [r, c] of empty) {
+      if (grid[r][c] !== null) continue;
+      const b = boxOf(r, c, boxW, boxH, boxesPerRow);
+      const mask = full & ~(rowUsed[r] | colUsed[c] | boxUsed[b]);
+      if (mask === 0) return; // dead end
+      let bits = 0;
+      for (let m = mask; m; m &= m - 1) bits++;
+      if (bits < bestCount) {
+        bestCount = bits;
+        bestR = r;
+        bestC = c;
+        bestMask = mask;
+        if (bits === 1) break;
+      }
+    }
+    if (bestR === -1) {
       count++;
       return;
     }
-    const nr = c + 1 === n ? r + 1 : r;
-    const nc = c + 1 === n ? 0 : c + 1;
-    const given = puzzle[r][c] !== null;
-    const b = boxOf(r, c, boxW, boxH, boxesPerRow);
-    const candidates = given
-      ? [puzzle[r][c] as number]
-      : shuffle(
-          Array.from({length: n}, (_, i) => i + 1).filter(
-            (v) =>
-              !((rowUsed[r] | colUsed[c] | boxUsed[b]) & (1 << (v - 1))),
-          ),
-        );
-
-    for (const v of candidates) {
+    const b = boxOf(bestR, bestC, boxW, boxH, boxesPerRow);
+    for (let v = 1; v <= n; v++) {
       const bit = 1 << (v - 1);
-      rowUsed[r] |= bit;
-      colUsed[c] |= bit;
+      if (!(bestMask & bit)) continue;
+      grid[bestR][bestC] = v;
+      rowUsed[bestR] |= bit;
+      colUsed[bestC] |= bit;
       boxUsed[b] |= bit;
-      rec(nr, nc);
-      rowUsed[r] &= ~bit;
-      colUsed[c] &= ~bit;
+      rec();
+      rowUsed[bestR] &= ~bit;
+      colUsed[bestC] &= ~bit;
       boxUsed[b] &= ~bit;
-      if (count >= limit || nodes > 300000) return;
+      grid[bestR][bestC] = null;
+      if (count >= limit) return;
     }
   }
 
-  rec(0, 0);
+  rec();
   return count;
 }
 
@@ -190,15 +211,10 @@ export type SudokuPuzzle = {
   givenMask: boolean[][];
 };
 
-/** Generate a random puzzle with a unique solution at the level's hint count. */
-export function generatePuzzle(size: SudokuSize, level: SudokuLevel): SudokuPuzzle {
+/** One randomized solution + carve pass, stopping at `target` givens. */
+function carvePuzzle(size: SudokuSize, target: number): SudokuPuzzle | null {
   const {n, boxW, boxH} = size;
   const total = n * n;
-  const target = Math.max(
-    Math.round(total * level.givenRatio),
-    MIN_GIVENS[n] ?? 8,
-  );
-
   for (let attempt = 0; attempt < 8; attempt++) {
     const solution = generateSolution(n, boxW, boxH);
     if (!solution) continue;
@@ -222,8 +238,45 @@ export function generatePuzzle(size: SudokuSize, level: SudokuLevel): SudokuPuzz
     const givenMask = board.map((row) => row.map((v) => v !== null));
     return {n, boxW, boxH, solution, board, givenMask};
   }
+  return null;
+}
+
+function givensOf(puzzle: SudokuPuzzle): number {
+  return puzzle.board.reduce(
+    (sum, row) => sum + row.filter((v) => v !== null).length,
+    0,
+  );
+}
+
+/**
+ * Generate a random puzzle with a unique solution. Master runs several
+ * independent carves and keeps the sparsest: a single greedy pass bottoms
+ * out around 23–26 givens, and the extra passes keep Master at the low end.
+ */
+export function generatePuzzle(size: SudokuSize, level: SudokuLevel): SudokuPuzzle {
+  const {n} = size;
+  const target = Math.max(
+    Math.round(n * n * level.givenRatio),
+    MIN_GIVENS[n] ?? 8,
+  );
+  const runs = level.level >= 3 ? 6 : 1;
+  let best: SudokuPuzzle | null = null;
+  let bestGivens = Infinity;
+
+  for (let run = 0; run < runs; run++) {
+    const candidate = carvePuzzle(size, target);
+    if (!candidate) continue;
+    const givens = givensOf(candidate);
+    if (givens < bestGivens) {
+      best = candidate;
+      bestGivens = givens;
+    }
+    if (bestGivens <= target) break;
+  }
+  if (best) return best;
 
   // Extremely unlikely fallback: hand out the full grid as givens.
+  const {boxW, boxH} = size;
   const solution = generateSolution(n, boxW, boxH) as Grid;
   const board = solution.map((row) => row.slice());
   const givenMask = board.map((row) => row.map(() => true));

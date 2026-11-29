@@ -17,6 +17,8 @@ import {
   BackspaceIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
+  LightBulbIcon,
+  QuestionMarkCircleIcon,
 } from '@heroicons/react/24/outline';
 import {
   KILLER_SIZES,
@@ -63,6 +65,8 @@ export function KillerPlay() {
   const [badCages, setBadCages] = useState<boolean[]>([]);
   const [celebrating, setCelebrating] = useState(false);
   const [submitSeq, setSubmitSeq] = useState(0);
+  const [showRules, setShowRules] = useState(false);
+  const [hinted, setHinted] = useState<Set<string>>(() => new Set());
   const boardRef = useRef<Grid>(board);
 
   const size = KILLER_SIZES[sizeIdx];
@@ -84,6 +88,7 @@ export function KillerPlay() {
     setResult(null);
     setBadCages([]);
     setCelebrating(false);
+    setHinted(new Set());
   }
 
   useEffect(() => {
@@ -98,7 +103,12 @@ export function KillerPlay() {
     return () => stopTrackBgm();
   }, []);
 
-  function place(r: number, c: number, value: number | null) {
+  function place(
+    r: number,
+    c: number,
+    value: number | null,
+    fromHint = false,
+  ) {
     if (celebrating || !puzzle) return;
     const prev = boardRef.current[r][c];
     if (prev === value) return;
@@ -112,7 +122,33 @@ export function KillerPlay() {
     setRedoStack([]);
     setResult(null);
     setBadCages([]);
+    if (!fromHint) {
+      const key = `${r}-${c}`;
+      setHinted((prevHinted) => {
+        if (!prevHinted.has(key)) return prevHinted;
+        const next = new Set(prevHinted);
+        next.delete(key);
+        return next;
+      });
+    }
     playClick();
+  }
+
+  /** Reveal one random empty cell from the unique solution. */
+  function hint() {
+    if (celebrating || !puzzle) return;
+    const empties: [number, number][] = [];
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (boardRef.current[r][c] === null) empties.push([r, c]);
+      }
+    }
+    if (!empties.length) return;
+    const [r, c] = empties[Math.floor(Math.random() * empties.length)];
+    const value = puzzle.solution[r][c];
+    if (value === null) return;
+    place(r, c, value, true);
+    setHinted((prev) => new Set(prev).add(`${r}-${c}`));
   }
 
   function undo() {
@@ -125,6 +161,13 @@ export function KillerPlay() {
         row.map((v, cc) => (rr === m.r && cc === m.c ? m.prev : v)),
       ),
     );
+    setHinted((prev) => {
+      const key = `${m.r}-${m.c}`;
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
     setResult(null);
     setBadCages([]);
     playClick();
@@ -140,6 +183,13 @@ export function KillerPlay() {
         row.map((v, cc) => (rr === m.r && cc === m.c ? m.next : v)),
       ),
     );
+    setHinted((prev) => {
+      const key = `${m.r}-${m.c}`;
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
     setResult(null);
     setBadCages([]);
     playClick();
@@ -331,6 +381,7 @@ export function KillerPlay() {
                     <button
                       key={`${r}-${c}`}
                       type="button"
+                      data-hinted={hinted.has(r + '-' + c) || undefined}
                       className={`kuibu-sd-cell ${
                         isSel ? 'kuibu-sd-selected' : ''
                       } ${cellBad(r, c) ? 'kuibu-sd-bad' : ''} ${
@@ -422,27 +473,61 @@ export function KillerPlay() {
                 onClick={newPuzzle}
               />
               <Button
+                size="sm"
+                variant="secondary"
+                isIconOnly
+                className="kuibu-btn-idle"
+                isDisabled={
+                  celebrating ||
+                  board.every((row) => row.every((v) => v !== null))
+                }
+                icon={<Icon icon={LightBulbIcon} size="sm" color="inherit" />}
+                label={t({zh: '提示一格', en: 'Hint one cell'})}
+                onClick={hint}
+              />
+              <Button
                 variant="primary"
                 isDisabled={celebrating}
                 label={t({zh: '提交', en: 'Submit'})}
                 onClick={submit}
               />
+              <Button
+                size="sm"
+                variant="ghost"
+                isIconOnly
+                icon={
+                  <Icon
+                    icon={QuestionMarkCircleIcon}
+                    size="sm"
+                    color="inherit"
+                  />
+                }
+                label={
+                  showRules
+                    ? t({zh: '隐藏规则', en: 'Hide rules'})
+                    : t({zh: '查看规则', en: 'Show rules'})
+                }
+                aria-expanded={showRules}
+                onClick={() => setShowRules((v) => !v)}
+              />
             </HStack>
           </VStack>
         ) : null}
 
-        <Card variant="muted" width="100%" maxWidth={520} {...revealProps(shown, 0.25)}>
-          <VStack gap={1.5} align="start">
-            <Text type="body" color="secondary">
-              {t({zh: '杀手数独规则', en: 'Killer Sudoku rules'})}
-            </Text>
-            {rules.map((rule, i) => (
-              <Text key={i} type="body" color="secondary">
-                {i + 1}. {t(rule)}
+        {showRules ? (
+          <Card className="kuibu-rules kuibu-pop" width="100%" maxWidth={520}>
+            <VStack gap={1.5} align="start">
+              <Text type="body" color="secondary">
+                {t({zh: '杀手数独规则', en: 'Killer Sudoku rules'})}
               </Text>
-            ))}
-          </VStack>
-        </Card>
+              {rules.map((rule, i) => (
+                <Text key={i} type="body" color="secondary">
+                  {i + 1}. {t(rule)}
+                </Text>
+              ))}
+            </VStack>
+          </Card>
+        ) : null}
 
         {celebrating ? (
           <>

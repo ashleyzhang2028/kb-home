@@ -51,32 +51,68 @@ function apply(a: Fraction, op: Op, b: Fraction): Fraction | null {
   }
 }
 
+export const OPS: Op[] = ['+', '−', '×', '÷'];
+
+function shuffle<T>(arr: T[]): T[] {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** Can these fractions make `target` by combining pairs? */
+function canMake(list: Fraction[], target: number): boolean {
+  if (list.length === 1) {
+    return list[0].num === target * list[0].den;
+  }
+  for (let i = 0; i < list.length; i++) {
+    for (let j = 0; j < list.length; j++) {
+      if (i === j) continue;
+      const rest = list.filter((_, k) => k !== i && k !== j);
+      for (const op of OPS) {
+        const r = apply(list[i], op, list[j]);
+        if (r && canMake([...rest, r], target)) return true;
+      }
+    }
+  }
+  return false;
+}
+
 /**
  * Brute-force solver: can these numbers make `target` (24)? Recursively
  * combine any pair with any operation until one number remains.
  */
 export function solvable(nums: number[], target = 24): boolean {
-  const fr: Fraction[] = nums.map((x) => frac(x, 1));
+  return canMake(
+    nums.map((x) => frac(x, 1)),
+    target,
+  );
+}
 
-  function rec(list: Fraction[]): boolean {
-    if (list.length === 1) {
-      return list[0].num === target * list[0].den;
+export type HintStep = {i: number; j: number; op: Op; value: Fraction};
+
+/**
+ * One correct next merge from the current working list, chosen at random
+ * among the moves that still lead to 24. Null means this path is stuck.
+ */
+export function hintStep(list: Fraction[]): HintStep | null {
+  if (list.length < 2) return null;
+  const pairs: [number, number][] = [];
+  for (let i = 0; i < list.length; i++) {
+    for (let j = 0; j < list.length; j++) {
+      if (i !== j) pairs.push([i, j]);
     }
-    for (let i = 0; i < list.length; i++) {
-      for (let j = 0; j < list.length; j++) {
-        if (i === j) continue;
-        const rest = list.filter((_, k) => k !== i && k !== j);
-        for (const op of ['+', '−', '×', '÷'] as Op[]) {
-          const r = apply(list[i], op, list[j]);
-          if (!r) continue;
-          if (rec([...rest, r])) return true;
-        }
-      }
-    }
-    return false;
   }
-
-  return rec(fr);
+  for (const [i, j] of shuffle(pairs)) {
+    for (const op of shuffle([...OPS])) {
+      const value = apply(list[i], op, list[j]);
+      if (!value) continue;
+      const rest = list.filter((_, k) => k !== i && k !== j);
+      if (canMake([...rest, value], 24)) return {i, j, op, value};
+    }
+  }
+  return null;
 }
 
 /** Draw four numbers 1..9 that are guaranteed solvable. */

@@ -47,9 +47,21 @@
   --tk-fail-ring: var(--color-border-pink);
 }
 
+/* Dark scheme: a cool slate-teal board instead of the theme's warm brown.
+   Every surface is a solid teal/slate mix, so givens never turn tan. */
 [data-theme='dark'] .kuibu-tk-board {
-  --tk-shine-bg: var(--color-data-orange-1);
-  --tk-shine-ring: var(--color-icon-yellow);
+  --tk-accent: var(--color-data-teal-2);
+  --tk-cell-bg: color-mix(
+    in srgb,
+    var(--color-on-dark) 4%,
+    var(--color-data-gray-5)
+  );
+  --tk-cell-border: color-mix(in srgb, var(--tk-accent) 24%, transparent);
+  --tk-given-bg: color-mix(in srgb, var(--tk-accent) 14%, var(--tk-cell-bg));
+  --tk-shine-bg: var(--color-data-teal-5);
+  --tk-shine-ring: var(--tk-accent);
+  background: var(--tk-board-bg);
+  border-radius: 10px;
 }
 
 .kuibu-tk-cell {
@@ -97,6 +109,41 @@ button.kuibu-tk-cell:hover {
   background: color-mix(in srgb, var(--color-accent) 5%, transparent);
   cursor: default;
   font-weight: 700;
+}
+
+/* Hinted cell: a hairline ring in the scheme's accent. */
+.kuibu-tk-cell[data-hinted='true'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+[data-theme='dark'] .kuibu-tk-cell {
+  background: var(--tk-cell-bg);
+  border-color: var(--tk-cell-border);
+}
+
+[data-theme='dark'] button.kuibu-tk-cell:hover {
+  border-color: var(--tk-accent);
+  background: color-mix(in srgb, var(--tk-accent) 10%, var(--tk-cell-bg));
+}
+
+[data-theme='dark'] .kuibu-tk-given {
+  background: var(--tk-given-bg);
+}
+
+[data-theme='dark'] .kuibu-tk-cell[data-hinted='true'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tk-accent) 60%, transparent);
+}
+
+[data-theme='dark'] .kuibu-tk-cell[data-value='O'] {
+  color: var(--tk-accent);
+}
+
+[data-theme='dark'] .kuibu-tk-cell[data-value='X'] {
+  color: var(--color-error);
+}
+
+[data-theme='dark'] .kuibu-tk-label {
+  color: var(--color-data-gray-3);
 }
 
 /* Failed submit: magenta wash on offending cells, magenta ring around the

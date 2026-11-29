@@ -16,6 +16,8 @@ import {
   ArrowUturnRightIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
+  LightBulbIcon,
+  QuestionMarkCircleIcon,
   XCircleIcon,
 } from '@heroicons/react/24/outline';
 import {
@@ -71,6 +73,8 @@ export function TakuzuBattle() {
   // Increments on every submit so the verdict badge remounts and its pop
   // replays for each attempt.
   const [submitSeq, setSubmitSeq] = useState(0);
+  const [showRules, setShowRules] = useState(false);
+  const [hinted, setHinted] = useState<Set<string>>(() => new Set());
   // Keep a synchronous copy of the board for click handling, so rapid
   // taps never race the state updates.
   const boardRef = useRef<Grid>(board);
@@ -91,6 +95,7 @@ export function TakuzuBattle() {
     setRedoStack([]);
     setResult(null);
     setCelebrating(false);
+    setHinted(new Set());
   }
 
   // New puzzle whenever the size or level changes.
@@ -108,10 +113,15 @@ export function TakuzuBattle() {
     return () => stopTrackBgm();
   }, []);
 
-  function place(r: number, c: number) {
+  function commit(
+    r: number,
+    c: number,
+    next: Sym | null,
+    fromHint = false,
+  ) {
     if (puzzle.givenMask[r][c] || celebrating) return;
     const prev = boardRef.current[r][c];
-    const next: Sym | null = prev === null ? 'O' : prev === 'O' ? 'X' : null;
+    if (prev === next) return;
     const move: Move = {r, c, prev, next};
     setBoardNext(
       boardRef.current.map((row, rr) =>
@@ -121,9 +131,43 @@ export function TakuzuBattle() {
     setHistory((h) => [...h, move]);
     setRedoStack([]);
     setResult(null);
+    if (!fromHint) {
+      const key = `${r}-${c}`;
+      setHinted((prevHinted) => {
+        if (!prevHinted.has(key)) return prevHinted;
+        const nextHinted = new Set(prevHinted);
+        nextHinted.delete(key);
+        return nextHinted;
+      });
+    }
     if (next === 'O') playCircle();
     else if (next === 'X') playCross();
     else playClick();
+  }
+
+  function place(r: number, c: number) {
+    const prev = boardRef.current[r][c];
+    const next: Sym | null = prev === null ? 'O' : prev === 'O' ? 'X' : null;
+    commit(r, c, next);
+  }
+
+  /** Reveal one random empty cell from the unique solution. */
+  function hint() {
+    if (celebrating) return;
+    const empties: [number, number][] = [];
+    for (let r = 0; r < size.rows; r++) {
+      for (let c = 0; c < size.cols; c++) {
+        if (boardRef.current[r][c] === null && !puzzle.givenMask[r][c]) {
+          empties.push([r, c]);
+        }
+      }
+    }
+    if (!empties.length) return;
+    const [r, c] = empties[Math.floor(Math.random() * empties.length)];
+    const value = puzzle.solution[r][c];
+    if (!value) return;
+    commit(r, c, value, true);
+    setHinted((prev) => new Set(prev).add(`${r}-${c}`));
   }
 
   function undo() {
@@ -136,6 +180,13 @@ export function TakuzuBattle() {
         row.map((v, cc) => (rr === m.r && cc === m.c ? m.prev : v)),
       ),
     );
+    setHinted((prev) => {
+      const key = `${m.r}-${m.c}`;
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
     setResult(null);
     playClick();
   }
@@ -150,6 +201,13 @@ export function TakuzuBattle() {
         row.map((v, cc) => (rr === m.r && cc === m.c ? m.next : v)),
       ),
     );
+    setHinted((prev) => {
+      const key = `${m.r}-${m.c}`;
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
     setResult(null);
     playClick();
   }
@@ -286,6 +344,7 @@ export function TakuzuBattle() {
                     <button
                       key={c}
                       type="button"
+                      data-hinted={hinted.has(r + '-' + c) || undefined}
                       className={`kuibu-tk-cell ${
                         puzzle.givenMask[r][c] ? 'kuibu-tk-given' : ''
                       } ${result?.badCols[c] ? 'kuibu-tk-badcol' : ''}`}
@@ -345,27 +404,61 @@ export function TakuzuBattle() {
                 onClick={newPuzzle}
               />
               <Button
+                size="sm"
+                variant="secondary"
+                isIconOnly
+                className="kuibu-btn-idle"
+                isDisabled={
+                  celebrating ||
+                  board.every((row) => row.every((v) => v !== null))
+                }
+                icon={<Icon icon={LightBulbIcon} size="sm" color="inherit" />}
+                label={t({zh: '提示一格', en: 'Hint one cell'})}
+                onClick={hint}
+              />
+              <Button
                 variant="primary"
                 label={t({zh: '提交', en: 'Submit'})}
                 onClick={submit}
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                isIconOnly
+                icon={
+                  <Icon
+                    icon={QuestionMarkCircleIcon}
+                    size="sm"
+                    color="inherit"
+                  />
+                }
+                label={
+                  showRules
+                    ? t({zh: '隐藏规则', en: 'Hide rules'})
+                    : t({zh: '查看规则', en: 'Show rules'})
+                }
+                aria-expanded={showRules}
+                onClick={() => setShowRules((v) => !v)}
               />
             </HStack>
           </VStack>
         ) : null}
 
         {/* Rules */}
-        <Card variant="muted" width="100%" maxWidth={520} {...revealProps(shown, 0.25)}>
-          <VStack gap={1.5} align="start">
-            <Text type="body" color="secondary">
-              {t({zh: 'Takuzu / Binary 谜题', en: 'Takuzu / Binary puzzle'})}
-            </Text>
-            {rules.map((rule, i) => (
-              <Text key={i} type="body" color="secondary">
-                {i + 1}. {t(rule)}
+        {showRules ? (
+          <Card className="kuibu-rules kuibu-pop" width="100%" maxWidth={520}>
+            <VStack gap={1.5} align="start">
+              <Text type="body" color="secondary">
+                {t({zh: 'Takuzu / Binary 谜题', en: 'Takuzu / Binary puzzle'})}
               </Text>
-            ))}
-          </VStack>
-        </Card>
+              {rules.map((rule, i) => (
+                <Text key={i} type="body" color="secondary">
+                  {i + 1}. {t(rule)}
+                </Text>
+              ))}
+            </VStack>
+          </Card>
+        ) : null}
 
         {celebrating ? (
           <>

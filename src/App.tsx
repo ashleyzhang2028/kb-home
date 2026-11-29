@@ -415,7 +415,11 @@ function AppShell({
         height="auto"
         contentWidth={1120}
         header={
-          <VStack paddingBlockStart={4} paddingBlockEnd={6} paddingInline={2}>
+          <VStack
+            className="kuibu-header"
+            paddingBlockStart={4}
+            paddingBlockEnd={6}
+            paddingInline={2}>
             <Header mode={mode} onModeChange={changeMode} />
           </VStack>
         }

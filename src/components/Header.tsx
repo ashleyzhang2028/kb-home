@@ -7,6 +7,7 @@ import {Avatar} from '@astryxdesign/core/Avatar';
 import {HStack} from '@astryxdesign/core/Layout';
 import {
   Bars3Icon,
+  CheckIcon,
   MoonIcon,
   SpeakerWaveIcon,
   SpeakerXMarkIcon,
@@ -42,8 +43,8 @@ export function Header({
   const {cloudEnabled, authReady, session, displayName, signOut} = useAuth();
   const isDark = mode === 'dark';
   const navItems = useNavItems();
-  // The toggle shows the language you would switch TO, with its flag.
-  const nextLang = LANGUAGES.find((l) => l.id !== lang) ?? LANGUAGES[0];
+  // The trigger shows the active language's flag; the menu lists them all.
+  const currentLang = LANGUAGES.find((l) => l.id === lang) ?? LANGUAGES[0];
   const [sound, setSound] = useState(isSoundOn());
 
   return (
@@ -93,37 +94,56 @@ export function Header({
               setSoundOn(next);
             }}
           />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="kuibu-lang-toggle"
-            label={`${t(
-              lang === 'zh'
-                ? {zh: '切换到英文', en: 'Switch to English'}
-                : {zh: '切换到中文', en: 'Switch to Chinese'},
-            )} ${nextLang.label}`}
-            onClick={() =>
-              withViewTransition(() => {
-                // Language switch = navigation to the same page's URL in the
-                // other language (SEO: each language owns its own URLs).
-                history.pushState(
-                  {},
-                  '',
-                  localizedPath(window.location.pathname, nextLang.id),
-                );
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              })
-            }
-          >
-            <HStack gap={1} vAlign="center" as="span">
-              <span>{nextLang.label}</span>
-              <span
-                className={`fi fi-${nextLang.flag}`}
-                style={{width: '1.43em', height: '0.79em'}}
-                aria-hidden="true"
+          <DropdownMenu
+            presentation="popover"
+            placement="below"
+            alignment="end"
+            menuWidth={180}
+            hasChevron={false}
+            button={{
+              label: t({zh: '切换语言', en: 'Change language'}),
+              variant: 'ghost',
+              size: 'sm',
+              isIconOnly: true,
+              className: 'kuibu-lang-toggle',
+              icon: (
+                <span
+                  className={`fi fi-${currentLang.flag} kuibu-lang-flag`}
+                  aria-hidden="true"
+                />
+              ),
+            }}>
+            {LANGUAGES.map((l) => (
+              <DropdownMenuItem
+                key={l.id}
+                label={l.label}
+                icon={
+                  <span
+                    className={`fi fi-${l.flag} kuibu-lang-flag`}
+                    aria-hidden="true"
+                  />
+                }
+                endContent={
+                  l.id === lang ? (
+                    <Icon icon={CheckIcon} size="sm" color="inherit" />
+                  ) : undefined
+                }
+                onClick={() => {
+                  if (l.id === lang) return;
+                  withViewTransition(() => {
+                    // Language switch = navigation to the same page's URL in
+                    // the target language (SEO: each language owns its URLs).
+                    history.pushState(
+                      {},
+                      '',
+                      localizedPath(window.location.pathname, l.id),
+                    );
+                    window.dispatchEvent(new PopStateEvent('popstate'));
+                  });
+                }}
               />
-            </HStack>
-          </Button>
+            ))}
+          </DropdownMenu>
           <Button
             size="sm"
             variant="ghost"

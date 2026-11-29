@@ -35,10 +35,14 @@
   height: 20px;
 }
 
-/* Language toggle: the default 16px inline padding is roomy for a two-glyph
-   label next to 32px icon buttons. */
+/* Language trigger: flag only, so it stays a square icon button. */
 .kuibu-lang-toggle.kuibu-lang-toggle {
-  padding-inline: 8px;
+  padding: 0;
+}
+
+.kuibu-lang-flag {
+  width: 22px;
+  height: 12px;
 }
 
 /*
@@ -89,6 +93,12 @@
 }
 
 @media (max-width: 767px) {
+  /* Mobile header: halve the 16px top padding and give the nav the same
+     breathing room above and below (8px each). */
+  .kuibu-header.kuibu-header {
+    padding-block-start: var(--spacing-2) !important;
+    padding-block-end: var(--spacing-2) !important;
+  }
   .kuibu-nav-desktop {
     display: none;
   }
